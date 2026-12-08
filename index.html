@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#0B0B0B;color:white;font-family:Arial;margin:0;padding:15px;padding-bottom:80px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:bold;font-size:20px}
+.logo span{color:#00E5C0}
+.btn{background:#00E5C0;color:black;border:none;padding:8px 14px;border-radius:20px;font-weight:bold}
+h1{font-size:30px;margin:18px 0 5px}
+h1 span{color:#00E5C0}
+.sub{color:#aaa;font-size:13px}
+.search{background:#1E1E1E;padding:8px 8px 8px 12px;border-radius:25px;margin:15px 0;display:flex;align-items:center;gap:8px}
+.search input{background:none;border:none;color:white;flex:1;outline:none;font-size:15px}
+.searchBtn{background:#00E5C0;border:none;padding:10px 16px;border-radius:20px;font-weight:bold}
+.clearBtn{background:#333;color:white;border:none;padding:10px 12px;border-radius:20px}
+.pills{display:flex;gap:8px}
+.pill{background:#1E1E1E;padding:8px 14px;border-radius:20px;font-size:13px}
+.pill.on{background:#00E5C0;color:black;font-weight:bold}
+.feature{background:linear-gradient(135deg,#3A0CA3,#00E5C0);border-radius:15px;padding:60px 15px 15px;margin-top:15px}
+.trend{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.t{flex:1;min-width:90px;border-radius:12px;padding:30px 10px 10px;text-align:center;font-weight:bold}
+.t1{background:#7B2FF7}
+.t2{background:#E63946}
+.t3{background:#2A9D8F}
+.tNew{background:#FF6B00}
+.small{font-size:11px}
+#player,#uploadPage,#profilePage,#createProfilePage{display:none}
+video{width:100%;border-radius:15px;background:black}
+.back{background:#333;color:white;border:none;padding:10px 16px;border-radius:20px}
+.watch{background:#00E5C0;color:black;border:none;padding:12px;width:100%;border-radius:25px;font-weight:bold;font-size:16px;margin-top:10px}
+.box{background:#1E1E1E;padding:20px;border-radius:15px;text-align:center;margin-top:15px}
+input[type=text]{width:100%;padding:12px;margin:10px 0;border-radius:10px;border:none;background:#333;color:white;box-sizing:border-box}
+.likeRow{display:flex;gap:10px;margin-top:10px}
+.likeBtn{flex:1;background:#1E1E1E;color:white;border:none;padding:12px;border-radius:25px;font-size:15px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:14px 0;border-top:1px solid #222}
+.avatar{width:80px;height:80px;background:#00E5C0;color:black;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:35px;font-weight:bold;margin:15px auto}
+.stats{display:flex;justify-content:space-around;background:#1E1E1E;padding:15px;border-radius:15px;margin-top:10px}
+.comment{background:#1E1E1E;padding:10px;border-radius:10px;margin-top:8px;font-size:14px}
+.commentInput{display:flex;gap:8px;margin-top:10px}
+.commentInput input{flex:1}
+.sendBtn{background:#00E5C0;border:none;border-radius:20px;padding:10px 16px;font-weight:bold}
+.resultBar{background:#00E5C0;color:black;padding:10px;border-radius:10px;margin-top:10px;display:none;font-weight:bold;text-align:center}
+</style>
+</head>
+<body>
+<div id="home">
+<div class="top">
+<div class="logo">MITRO <span>FILMS</span></div>
+<button class="btn" onclick="showUpload()">+ Upload Film</button>
+</div>
+<h1>AI Short <span>Films</span></h1>
+<div class="sub">Discover original AI movies from Kenyan creators</div>
+<div class="search">
+<input id="searchBox" placeholder="🔍 Search movies..." onkeyup="doSearch()">
+<button class="searchBtn" onclick="doSearch()">Search</button>
+<button class="clearBtn" onclick="clearSearch()">X</button>
+</div>
+<div id="resultBar" class="resultBar"></div>
+<div class="pills"><div class="pill on" onclick="pick(this)">All</div><div class="pill" onclick="pick(this)">Trending</div><div class="pill" onclick="pick(this)">Sci-Fi</div><div class="pill" onclick="pick(this)">Horror</div></div>
+<div class="feature" id="featureCard" onclick="openFilm('The Future Phone')"><b>The Future Phone</b><br><div class="small">Sci-Fi • Tap to Watch</div></div>
+<h3>Trending Now</h3>
+<div class="trend" id="filmList">
+<div class="t t1 filmCard" data-name="Diani Curse" onclick="openFilm('Diani Curse')">Diani Curse<br><div class="small">Horror</div></div>
+<div class="t t2 filmCard" data-name="Nairobi Loop" onclick="openFilm('Nairobi Loop')">Nairobi Loop<br><div class="small">Thriller</div></div>
+<div class="t t3 filmCard" data-name="Samburu Spirit" onclick="openFilm('Samburu Spirit')">Samburu Spirit<br><div class="small">Drama</div></div>
+</div>
+<h3 id="myTitle" style="display:none">🔥 Just Uploaded</h3>
+<div id="myFilms"></div>
+</div>
+<div id="player">
+<button class="back" onclick="goHome()">← Back</button>
+<h2 id="filmTitle">Film</h2>
+<video id="mainVideo" controls></video>
+<p>By <b id="creatorName">Mitro</b></p>
+<div class="likeRow">
+<button class="likeBtn" onclick="likeFilm()">❤️ <span id="likeCount">0</span></button>
+<button class="likeBtn" onclick="shareFilm()">↗️ Share</button>
+</div>
+<h3>💬 Comments</h3>
+<div id="commentsList"></div>
+<div class="commentInput">
+<input type="text" id="commentText" placeholder="Write a comment...">
+<button class="sendBtn" onclick="postComment()">Send</button>
+</div>
+</div>
+<div id="uploadPage">
+<button class="back" onclick="goHome()">← Back</button>
+<h2>Upload Your Film</h2>
+<div class="box">
+<p>🎬 Choose video from your phone</p>
+<input type="file" id="videoFile" accept="video/*" onchange="previewVideo()">
+<input type="text" id="filmName" placeholder="Film name">
+<button class="watch" onclick="publish()">Publish Film</button>
+</div>
+</div>
+<div id="profilePage">
+<button class="back" onclick="goHome()">← Back</button>
+<div class="avatar" id="avatarLetter">M</div>
+<h2 style="text-align:center;margin:0" id="profileName">Mitro</h2>
+<p style="text-align:center;color:#aaa" id="profileUser">@mitro_films • Kitale, Kenya</p>
+<div class="stats">
+<div><b id="statFilms">0</b><br><span class="small">Films</span></div>
+<div><b id="statLikes">0</b><br><span class="small">Likes</span></div>
+<div><b>1.2K</b><br><span class="small">Followers</span></div>
+</div>
+<button class="watch" onclick="showCreateProfile()">✏️ Create / Edit Profile</button>
+<h3>My Films</h3>
+<div id="profileFilms"><p class="small">No films yet.</p></div>
+</div>
+<div id="createProfilePage">
+<button class="back" onclick="showProfile()">← Back</button>
+<h2>Create Your Profile</h2>
+<div class="box">
+<input type="text" id="newName" placeholder="Your name">
+<input type="text" id="newUser" placeholder="Username e.g. @brian_kitale">
+<input type="text" id="newCity" placeholder="City e.g. Kitale">
+<button class="watch" onclick="saveProfile()">Save Profile</button>
+</div>
+</div>
+<div class="bottom">
+<div onclick="goHome()">🏠<br>Home</div>
+<div onclick="doSearchFocus()">🔍<br>Search</div>
+<div onclick="showUpload()">➕<br>Upload</div>
+<div onclick="showProfile()">👤<br>Profile</div>
+</div>
+<script>
+let myVideoURL=""; let likes=0; let totalLikes=0; let currentFilm=""; let savedFilms={}; let myFilmCount=0; let userName="Mitro";
+let comments={};
+comments['The Future Phone']=["@mitro_films: This film is fire 🔥"];
+comments['Diani Curse']=["@fan2: I was scared 😱"];
+comments['Nairobi Loop']=["@fan3: Nairobi represent!"];
+comments['Samburu Spirit']=["@Mitro: I'm proud of my project 😊 it was full created with a help of my friend Meta AI"];
+function hideAll(){['home','player','uploadPage','profilePage','createProfilePage'].forEach(id=>document.getElementById(id).style.display='none');}
+function showUpload(){hideAll();document.getElementById('uploadPage').style.display='block';}
+function showProfile(){hideAll();document.getElementById('profilePage').style.display='block';}
+function showCreateProfile(){hideAll();document.getElementById('createProfilePage').style.display='block';}
+function goHome(){hideAll();document.getElementById('home').style.display='block';}
+function saveProfile(){
+let n=document.getElementById('newName').value;
+let u=document.getElementById('newUser').value;
+let c=document.getElementById('newCity').value;
+if(n){userName=n; document.getElementById('profileName').innerText=n; document.getElementById('creatorName').innerText=n; document.getElementById('avatarLetter').innerText=n.charAt(0).toUpperCase();}
+if(u){document.getElementById('profileUser').innerText=u + " • " + (c||"Kenya");}
+alert("Profile saved! Welcome " + userName); showProfile();
+}
+function openFilm(name){
+currentFilm=name; likes=0; document.getElementById('likeCount').innerText="0";
+hideAll(); document.getElementById('player').style.display='block';
+document.getElementById('filmTitle').innerText=name;
+document.getElementById('creatorName').innerText=userName;
+if(savedFilms[name]){document.getElementById('mainVideo').src=savedFilms[name];}
+else{document.getElementById('mainVideo').src="https://www.w3schools.com/html/mov_bbb.mp4";}
+showComments();
+}
+function showComments(){
+let list=document.getElementById('commentsList'); list.innerHTML="";
+let arr=comments[currentFilm]||[];
+if(arr.length==0){list.innerHTML="<p class='small'>No comments yet. Be the first!</p>"; return;}
+arr.forEach(txt=>{let d=document.createElement('div'); d.className='comment'; d.innerText=txt; list.appendChild(d);});
+}
+function postComment(){
+let t=document.getElementById('commentText').value;
+if(!t){alert("Type a comment first"); return;}
+if(!comments[currentFilm]){comments[currentFilm]=[];}
+comments[currentFilm].push("@" + userName + ": " + t);
+document.getElementById('commentText').value=""; showComments();
+}
+function previewVideo(){let f=document.getElementById('videoFile').files[0]; if(f){myVideoURL=URL.createObjectURL(f); alert("Selected: " + f.name);}}
+function publish(){
+let name=document.getElementById('filmName').value || "My New Film";
+if(!myVideoURL){alert("Choose a video first!"); return;}
+savedFilms[name]=myVideoURL; myFilmCount++;
+document.getElementById('statFilms').innerText=myFilmCount;
+let div=document.createElement('div'); div.className='t tNew filmCard'; div.setAttribute('data-name',name); div.style.marginTop='10px';
+div.innerHTML=name + '<br><div class="small">By ' + userName + '</div>'; div.onclick=function(){openFilm(name);};
+document.getElementById('myFilms').appendChild(div); document.getElementById('myTitle').style.display='block';
+let p=document.createElement('p'); p.innerText="🎬 " + name; let pf=document.getElementById('profileFilms'); if(myFilmCount==1){pf.innerHTML="";} pf.appendChild(p);
+hideAll(); document.getElementById('player').style.display='block'; document.getElementById('filmTitle').innerText=name; document.getElementById('mainVideo').src=myVideoURL; showComments(); alert("Published! " + name);
+}
+function likeFilm(){likes++; totalLikes++; document.getElementById('likeCount').innerText=likes; document.getElementById('statLikes').innerText=totalLikes;}
+function shareFilm(){
+let link="https://mitrofilms.app/watch/" + currentFilm.replace(/ /g,"-").toLowerCase();
+if(navigator.share){navigator.share({title:currentFilm, text:"Watch " + currentFilm + " on MITRO FILMS", url:link});}
+else{alert("Share this link:\n" + link);}
+}
+function pick(el){document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on')); el.classList.add('on');}
+function doSearch(){
+let v=document.getElementById('searchBox').value.toLowerCase().trim();
+let bar=document.getElementById('resultBar');
+if(v==""){clearSearch(); return;}
+let count=0;
+document.querySelectorAll('.filmCard').forEach(c=>{
+let n=c.getAttribute('data-name').toLowerCase();
+if(n.includes(v)){c.style.display='block'; count++;}
+else{c.style.display='none';}
+});
+let feat=document.getElementById('featureCard');
+if("the future phone".includes(v)){feat.style.display='block'; count++;}
+else{feat.style.display='none';}
+bar.style.display='block';
+if(count==0){bar.innerText="No results for '" + v + "' 😔 Try another name";}
+else{bar.innerText="Found " + count + " result(s) for '" + v + "' ✅ Tap a film to watch!";}
+}
+function clearSearch(){
+document.getElementById('searchBox').value="";
+document.getElementById('resultBar').style.display='none';
+document.querySelectorAll('.filmCard').forEach(c=>c.style.display='block');
+document.getElementById('featureCard').style.display='block';
+}
+function doSearchFocus(){goHome();document.getElementById('searchBox').focus();}
+</script>
+</body>
+</html>
+
