@@ -6,11 +6,13 @@
 header{position:sticky;top:0;background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:2px solid #e50914}
 .logo{font-size:24px;font-weight:900;color:#e50914}.logo span{color:#fff}
 button{background:#e50914;color:#fff;border:0;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer}
+button:disabled{opacity:0.5;cursor:not-allowed}
 input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#fff}
 .card{background:#181818;border-radius:12px;overflow:hidden;margin:14px}
 .card video{width:100%;max-height:320px;background:#000}
 .pad{padding:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.small{color:#aaa;font-size:13px}.like{background:#222}.comment{background:#222;padding:8px;border-radius:8px;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+.small{color:#aaa;font-size:13px}.like{background:#222}.like.liked{background:#e50914}
+.comment{background:#222;padding:8px;border-radius:8px;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
 .del{color:#ff4444;cursor:pointer;font-weight:900}
 #uploadBox{display:none;background:#181818;margin:14px;padding:16px;border-radius:12px}
 #progress{height:8px;background:#333;border-radius:10px;overflow:hidden;display:none}#bar{height:100%;width:0%;background:#e50914}
@@ -19,11 +21,11 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 
 <div id="uploadBox">
 <h3>Upload New Film 🎬</h3>
-<input id="title" placeholder="Film Title *">
-<textarea id="desc" placeholder="Description"></textarea>
-<input id="uploader" placeholder="Your Name *">
+<input id="title" maxlength="100" placeholder="Film Title * (max 100 chars)">
+<textarea id="desc" maxlength="500" placeholder="Description (max 500 chars)"></textarea>
+<input id="uploader" maxlength="50" placeholder="Your Name *">
 <select id="cat"><option>Action</option><option>Drama</option><option>Comedy</option><option>Horror</option><option>Documentary</option><option>Music</option><option>Other</option></select>
-<input type="file" id="file" accept="video/*">
+<input type="file" id="file" accept="video/mp4,video/webm,video/quicktime">
 <div id="progress"><div id="bar"></div></div><p id="status" class="small"></p>
 <button id="upBtn" onclick="uploadFilm()">Upload Worldwide 🌍</button>
 </div>
@@ -32,62 +34,172 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;bo
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,addDoc,onSnapshot,updateDoc,doc,deleteDoc,arrayUnion,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,onSnapshot,updateDoc,doc,increment,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = { apiKey: "AIzaSyC93HIzHUBUzujF6zTqkkDptLL3LWfk0bo", authDomain: "mitro-films.firebaseapp.com", projectId: "mitro-films", storageBucket: "mitro-films.firebasestorage.app", messagingSenderId: "75046196230", appId: "1:75046196230:web:b5d593b1fff9d7269b5f87", measurementId: "G-906PJ225X0" };
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const CLOUD = "bhsldgrm"; const PRESET = "Mitro_films";
+const CLOUD = "bhsldgrm";
+const PRESET = "Mitro_films";
+const MAX_MB = 100; // Client-side file size limit
 let allFilms = [];
 
-window.toggleUpload = () => { const b=document.getElementById('uploadBox'); b.style.display = b.style.display==='block'?'none':'block'; }
+// Generate a persistent device token to track likes & comment ownership
+let userToken = localStorage.getItem('mitro_token');
+if (!userToken) {
+  userToken = crypto.randomUUID();
+  localStorage.setItem('mitro_token', userToken);
+}
+const likedFilms = JSON.parse(localStorage.getItem('mitro_likes') || '{}');
+
+// Prevent XSS by escaping HTML characters
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+// Ensure video URLs strictly come from your Cloudinary account
+function safeVideoUrl(url) {
+  return typeof url === 'string' && url.startsWith(`https://res.cloudinary.com/${CLOUD}/`) ? esc(url) : '';
+}
+
+window.toggleUpload = () => {
+  const b = document.getElementById('uploadBox');
+  b.style.display = b.style.display === 'block' ? 'none' : 'block';
+};
 
 window.uploadFilm = async () => {
-  const title=document.getElementById('title').value.trim();
-  const uploader=document.getElementById('uploader').value.trim();
-  const file=document.getElementById('file').files[0];
-  if(!title||!uploader||!file) return alert("Please add Title, Your Name and Video!");
-  const btn=document.getElementById('upBtn'); btn.disabled=true; btn.textContent="Uploading... Please wait";
-  document.getElementById('progress').style.display='block';
-  document.getElementById('status').textContent="Uploading to Cloudinary (worldwide)... 0%";
-  try{
-    const fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET);
-    const xhr=new XMLHttpRequest();
-    xhr.open('POST',`https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);
-    xhr.upload.onprogress=e=>{ if(e.lengthComputable){ const p=Math.round(e.loaded/e.total*100); document.getElementById('bar').style.width=p+'%'; document.getElementById('status').textContent=`Uploading... ${p}%`; } };
-    const videoUrl=await new Promise((res,rej)=>{ xhr.onload=()=>{ const j=JSON.parse(xhr.responseText); j.secure_url?res(j.secure_url):rej(j); }; xhr.onerror=()=>rej("Upload failed"); xhr.send(fd); });
-    await addDoc(collection(db,"films"),{title,desc:document.getElementById('desc').value, uploader, cat:document.getElementById('cat').value, videoUrl, likes:0, comments:[], createdAt:serverTimestamp()});
-    alert("🎉 Film is LIVE worldwide!"); location.reload();
-  }catch(e){ console.error(e); alert("Upload failed: "+JSON.stringify(e).slice(0,200)+"\nCheck preset is Unsigned"); btn.disabled=false; btn.textContent="Upload Worldwide 🌍"; }
-}
+  const title = document.getElementById('title').value.trim().slice(0, 100);
+  const desc = document.getElementById('desc').value.trim().slice(0, 500);
+  const uploader = document.getElementById('uploader').value.trim().slice(0, 50);
+  const file = document.getElementById('file').files[0];
 
-const q=query(collection(db,"films"),orderBy("createdAt","desc"));
-onSnapshot(q,snap=>{ allFilms=snap.docs.map(d=>({id:d.id,...d.data()})); render(); });
+  if (!title || !uploader || !file) return alert("Please add Title, Your Name and Video!");
+  if (!file.type.startsWith('video/')) return alert("Only video files are allowed!");
+  if (file.size > MAX_MB * 1024 * 1024) return alert(`Video must be under ${MAX_MB}MB!`);
 
-window.render=()=>{
-  const term=document.getElementById('search').value.toLowerCase();
-  const list=allFilms.filter(f=>(f.title||'').toLowerCase().includes(term));
-  document.getElementById('films').innerHTML = list.length? list.map(f=>`
-  <div class="card"><video controls preload="metadata" src="${f.videoUrl}"></video>
-  <div class="pad"><b>${f.title||'Untitled'}</b> <span class="small">• ${f.cat||''} • by ${f.uploader||'Unknown'}</span>
-  <p class="small">${f.desc||''}</p>
-  <div class="row"><button class="like" onclick="likeFilm('${f.id}',${f.likes||0})">❤️ ${f.likes||0} Likes</button><span class="small">${f.comments?.length||0} comments</span></div>
-  <div class="row"><input id="c-${f.id}" placeholder="Add a comment..."><button onclick="addComment('${f.id}')">Comment</button></div>
-  <div>${(f.comments||[]).map((c,i)=>`<div class="comment"><span><b>${c.name}:</b> ${c.text}</span><span class="del" onclick="deleteComment('${f.id}',${i})">✕ Delete</span></div>`).join('')}</div></div>`).join('')
-  : `<p style="text-align:center;padding:40px">No films yet. Be the first to upload! 🎬</p>`;
-}
+  const btn = document.getElementById('upBtn');
+  btn.disabled = true;
+  btn.textContent = "Uploading... Please wait";
+  document.getElementById('progress').style.display = 'block';
+  document.getElementById('status').textContent = "Uploading to Cloudinary... 0%";
 
-window.likeFilm=async(id,cur)=>{ await updateDoc(doc(db,"films",id),{likes:cur+1}); }
-window.addComment=async(id)=>{
-  const inp=document.getElementById('c-'+id); const text=inp.value.trim(); if(!text) return;
-  const name=prompt("Your name for comment:")||"Guest";
-  const f=allFilms.find(x=>x.id===id);
-  await updateDoc(doc(db,"films",id),{comments:[...(f.comments||[]),{name,text,at:Date.now()}]});
-  inp.value='';
-}
-window.deleteComment=async(id,idx)=>{
-  if(!confirm("Delete this comment?")) return;
-  const f=allFilms.find(x=>x.id===id); const nc=[...f.comments]; nc.splice(idx,1);
-  await updateDoc(doc(db,"films",id),{comments:nc});
-}
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', PRESET);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const p = Math.round(e.loaded / e.total * 100);
+        document.getElementById('bar').style.width = p + '%';
+        document.getElementById('status').textContent = `Uploading... ${p}%`;
+      }
+    };
+
+    const videoUrl = await new Promise((res, rej) => {
+      xhr.onload = () => {
+        const j = JSON.parse(xhr.responseText);
+        j.secure_url ? res(j.secure_url) : rej(j);
+      };
+      xhr.onerror = () => rej("Upload failed");
+      xhr.send(fd);
+    });
+
+    await addDoc(collection(db, "films"), {
+      title,
+      desc,
+      uploader,
+      cat: document.getElementById('cat').value,
+      videoUrl,
+      likes: 0,
+      comments: [],
+      createdAt: serverTimestamp()
+    });
+
+    alert("🎉 Film is LIVE worldwide!");
+    location.reload();
+  } catch (e) {
+    console.error(e);
+    alert("Upload failed. Check file size/format or preset settings.");
+    btn.disabled = false;
+    btn.textContent = "Upload Worldwide 🌍";
+  }
+};
+
+const q = query(collection(db, "films"), orderBy("createdAt", "desc"));
+onSnapshot(q, snap => {
+  allFilms = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  render();
+});
+
+window.render = () => {
+  const term = document.getElementById('search').value.toLowerCase();
+  const list = allFilms.filter(f => (f.title || '').toLowerCase().includes(term));
+
+  document.getElementById('films').innerHTML = list.length ? list.map(f => {
+    const isLiked = !!likedFilms[f.id];
+    const vUrl = safeVideoUrl(f.videoUrl);
+    if (!vUrl) return '';
+
+    return `
+    <div class="card">
+      <video controls preload="metadata" src="${vUrl}"></video>
+      <div class="pad">
+        <b>${esc(f.title || 'Untitled')}</b> <span class="small">• ${esc(f.cat)} • by ${esc(f.uploader || 'Unknown')}</span>
+        <p class="small">${esc(f.desc)}</p>
+        <div class="row">
+          <button class="like ${isLiked ? 'liked' : ''}" ${isLiked ? 'disabled' : ''} onclick="likeFilm('${esc(f.id)}')">
+            ❤️ ${Number(f.likes) || 0} ${isLiked ? 'Liked' : 'Likes'}
+          </button>
+          <span class="small">${f.comments?.length || 0} comments</span>
+        </div>
+        <div class="row">
+          <input id="c-${esc(f.id)}" maxlength="300" placeholder="Add a comment...">
+          <button onclick="addComment('${esc(f.id)}')">Comment</button>
+        </div>
+        <div>
+          ${(f.comments || []).map((c, i) => `
+            <div class="comment">
+              <span><b>${esc(c.name)}:</b> ${esc(c.text)}</span>
+              ${c.owner === userToken ? `<span class="del" onclick="deleteComment('${esc(f.id)}',${i})">✕ Delete</span>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('') : `<p style="text-align:center;padding:40px">No films yet. Be the first to upload! 🎬</p>`;
+};
+
+window.likeFilm = async (id) => {
+  if (likedFilms[id]) return;
+  likedFilms[id] = true;
+  localStorage.setItem('mitro_likes', JSON.stringify(likedFilms));
+  render();
+  await updateDoc(doc(db, "films", id), { likes: increment(1) });
+};
+
+window.addComment = async (id) => {
+  const inp = document.getElementById('c-' + id);
+  const text = inp.value.trim().slice(0, 300);
+  if (!text) return;
+  const name = (prompt("Your name for comment:") || "Guest").trim().slice(0, 40);
+  const f = allFilms.find(x => x.id === id);
+  await updateDoc(doc(db, "films", id), {
+    comments: [...(f.comments || []), { name, text, owner: userToken, at: Date.now() }]
+  });
+  inp.value = '';
+};
+
+window.deleteComment = async (id, idx) => {
+  if (!confirm("Delete this comment?")) return;
+  const f = allFilms.find(x => x.id === id);
+  if (!f || f.comments[idx]?.owner !== userToken) return alert("You can only delete your own comments.");
+  const nc = [...f.comments];
+  nc.splice(idx, 1);
+  await updateDoc(doc(db, "films", id), { comments: nc });
+};
 </script></body></html>
