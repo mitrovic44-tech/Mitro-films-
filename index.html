@@ -1,218 +1,93 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mitro Films - Watch Worldwide</title>
 <style>
-body{background:#0B0B0B;color:white;font-family:Arial;margin:0;padding:15px;padding-bottom:80px}
-.top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:bold;font-size:20px} .logo span{color:#00E5C0}
-.btn{background:#00E5C0;color:black;border:none;padding:8px 14px;border-radius:20px;font-weight:bold}
-h1{font-size:30px;margin:18px 0 5px} h1 span{color:#00E5C0} .sub{color:#aaa;font-size:13px}
-.search{background:#1E1E1E;padding:8px 8px 8px 12px;border-radius:25px;margin:15px 0;display:flex;align-items:center;gap:8px}
-.search input{background:none;border:none;color:white;flex:1;outline:none;font-size:15px}
-.searchBtn{background:#00E5C0;border:none;padding:10px 16px;border-radius:20px;font-weight:bold}
-.clearBtn{background:#333;color:white;border:none;padding:10px 12px;border-radius:20px}
-.pills{display:flex;gap:8px} .pill{background:#1E1E1E;padding:8px 14px;border-radius:20px;font-size:13px} .pill.on{background:#00E5C0;color:black;font-weight:bold}
-.feature{background:linear-gradient(135deg,#3A0CA3,#00E5C0);border-radius:15px;padding:60px 15px 15px;margin-top:15px}
-.trend{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
-.t{flex:1;min-width:90px;border-radius:12px;padding:30px 10px 10px;text-align:center;font-weight:bold}
-.t1{background:#7B2FF7} .t2{background:#E63946} .t3{background:#2A9D8F} .tNew{background:#FF6B00} .small{font-size:11px}
-#player,#uploadPage,#profilePage,#createProfilePage{display:none}
-video{width:100%;border-radius:15px;background:black}
-.back{background:#333;color:white;border:none;padding:10px 16px;border-radius:20px}
-.watch{background:#00E5C0;color:black;border:none;padding:12px;width:100%;border-radius:25px;font-weight:bold;font-size:16px;margin-top:10px}
-.box{background:#1E1E1E;padding:20px;border-radius:15px;text-align:center;margin-top:15px}
-input[type=text]{width:100%;padding:12px;margin:10px 0;border-radius:10px;border:none;background:#333;color:white;box-sizing:border-box}
-.likeRow{display:flex;gap:10px;margin-top:10px} .likeBtn{flex:1;background:#1E1E1E;color:white;border:none;padding:12px;border-radius:25px;font-size:15px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:14px 0;border-top:1px solid #222}
-.avatar{width:80px;height:80px;background:#00E5C0;color:black;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:35px;font-weight:bold;margin:15px auto}
-.stats{display:flex;justify-content:space-around;background:#1E1E1E;padding:15px;border-radius:15px;margin-top:10px}
-.comment{background:#1E1E1E;padding:10px;border-radius:10px;margin-top:8px;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.delBtn{background:#E63946;color:white;border:none;padding:5px 10px;border-radius:15px;font-size:11px}
-.commentInput{display:flex;gap:8px;margin-top:10px} .commentInput input{flex:1}
-.sendBtn{background:#00E5C0;border:none;border-radius:20px;padding:10px 16px;font-weight:bold}
-.resultBar{background:#00E5C0;color:black;padding:10px;border-radius:10px;margin-top:10px;display:none;font-weight:bold;text-align:center}
-.visitorBar{background:#1E1E1E;padding:10px;border-radius:10px;margin-top:10px;text-align:center;font-size:13px;color:#aaa}
-</style>
-</head>
-<body>
-<div id="home">
-<div class="top"><div class="logo">MITRO <span>FILMS</span></div><button class="btn" onclick="showUpload()">+ Upload Film</button></div>
-<h1>AI Short <span>Films</span></h1><div class="sub">Discover original AI movies from Kenyan creators</div>
-<div class="visitorBar" id="visitorBar">👀 Loading visitors...</div>
-<div class="search"><input id="searchBox" placeholder="🔍 Search movies..." onkeyup="doSearch()"><button class="searchBtn" onclick="doSearch()">Search</button><button class="clearBtn" onclick="clearSearch()">X</button></div>
-<div id="resultBar" class="resultBar"></div>
-<div class="pills"><div class="pill on" onclick="pick(this)">All</div><div class="pill" onclick="pick(this)">Trending</div><div class="pill" onclick="pick(this)">Sci-Fi</div><div class="pill" onclick="pick(this)">Horror</div></div>
-<div class="feature" id="featureCard" onclick="openFilm('The Future Phone','')"><b>The Future Phone</b><br><div class="small">Sci-Fi • Tap to Watch</div></div>
-<h3>Trending Now</h3>
-<div class="trend" id="filmList">
-<div class="t t1 filmCard" data-name="Diani Curse" onclick="openFilm('Diani Curse','')">Diani Curse<br><div class="small">Horror</div></div>
-<div class="t t2 filmCard" data-name="Nairobi Loop" onclick="openFilm('Nairobi Loop','')">Nairobi Loop<br><div class="small">Thriller</div></div>
-<div class="t t3 filmCard" data-name="Samburu Spirit" onclick="openFilm('Samburu Spirit','')">Samburu Spirit<br><div class="small">Drama</div></div>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#fff;font-family:Arial,sans-serif}
+header{position:sticky;top:0;background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:2px solid #e50914}
+.logo{font-size:24px;font-weight:900;color:#e50914}.logo span{color:#fff}
+button{background:#e50914;color:#fff;border:0;padding:10px 16px;border-radius:20px;font-weight:700;cursor:pointer}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#fff}
+.card{background:#181818;border-radius:12px;overflow:hidden;margin:14px}
+.card video{width:100%;max-height:320px;background:#000}
+.pad{padding:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.small{color:#aaa;font-size:13px}.like{background:#222}.comment{background:#222;padding:8px;border-radius:8px;margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+.del{color:#ff4444;cursor:pointer;font-weight:900}
+#uploadBox{display:none;background:#181818;margin:14px;padding:16px;border-radius:12px}
+#progress{height:8px;background:#333;border-radius:10px;overflow:hidden;display:none}#bar{height:100%;width:0%;background:#e50914}
+</style></head><body>
+<header><div class="logo">MITRO <span>FILMS</span></div><div><input id="search" placeholder="🔍 Search films..." style="width:160px;margin:0" oninput="render()"><button onclick="toggleUpload()">+ Upload</button></div></header>
+
+<div id="uploadBox">
+<h3>Upload New Film 🎬</h3>
+<input id="title" placeholder="Film Title *">
+<textarea id="desc" placeholder="Description"></textarea>
+<input id="uploader" placeholder="Your Name *">
+<select id="cat"><option>Action</option><option>Drama</option><option>Comedy</option><option>Horror</option><option>Documentary</option><option>Music</option><option>Other</option></select>
+<input type="file" id="file" accept="video/*">
+<div id="progress"><div id="bar"></div></div><p id="status" class="small"></p>
+<button id="upBtn" onclick="uploadFilm()">Upload Worldwide 🌍</button>
 </div>
-<h3 id="myTitle">🔥 Films From The World - Everyone Can See These</h3><div id="myFilms"></div>
-</div>
-<div id="player"><button class="back" onclick="goHome()">← Back</button><h2 id="filmTitle">Film</h2><video id="mainVideo" controls></video><p>By <b id="creatorName">Mitro</b></p><div class="likeRow"><button class="likeBtn" onclick="likeFilm()">❤️ <span id="likeCount">0</span></button><button class="likeBtn" onclick="shareFilm()">↗️ Share</button></div><h3>💬 Comments</h3><div id="commentsList"></div><div class="commentInput"><input type="text" id="commentText" placeholder="Write a comment..."><button class="sendBtn" onclick="postComment()">Send</button></div></div>
-<div id="uploadPage"><button class="back" onclick="goHome()">← Back</button><h2>Upload Your Film</h2><div class="box"><p>🎬 Choose video from your phone</p><input type="file" id="videoFile" accept="video/*" onchange="previewVideo()"><input type="text" id="filmName" placeholder="Film name"><button class="watch" id="publishBtn" onclick="publish()">Publish Film</button><p class="small" id="uploadStatus"></p></div></div>
-<div id="profilePage"><button class="back" onclick="goHome()">← Back</button><div class="avatar" id="avatarLetter">M</div><h2 style="text-align:center;margin:0" id="profileName">Mitro</h2><p style="text-align:center;color:#aaa" id="profileUser">@mitro_films • Kitale, Kenya</p><div class="stats"><div><b id="statFilms">0</b><br><span class="small">Films</span></div><div><b id="statLikes">0</b><br><span class="small">Likes</span></div><div><b id="statViews">0</b><br><span class="small">Views</span></div></div><button class="watch" onclick="showCreateProfile()">✏️ Create / Edit Profile</button><h3>My Films</h3><div id="profileFilms"><p class="small">No films yet.</p></div></div>
-<div id="createProfilePage"><button class="back" onclick="showProfile()">← Back</button><h2>Create Your Profile</h2><div class="box"><input type="text" id="newName" placeholder="Your name"><input type="text" id="newUser" placeholder="Username e.g. @brian_kitale"><input type="text" id="newCity" placeholder="City e.g. Kitale"><button class="watch" onclick="saveProfile()">Save Profile</button></div></div>
-<div class="bottom"><div onclick="goHome()">🏠<br>Home</div><div onclick="doSearchFocus()">🔍<br>Search</div><div onclick="showUpload()">➕<br>Upload</div><div onclick="showProfile()">👤<br>Profile</div></div>
-<script>
+
+<div id="films"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,onSnapshot,updateDoc,doc,deleteDoc,arrayUnion,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const firebaseConfig = { apiKey: "AIzaSyC93HIzHUBUzujF6zTqkkDptLL3LWfk0bo", authDomain: "mitro-films.firebaseapp.com", projectId: "mitro-films", storageBucket: "mitro-films.firebasestorage.app", messagingSenderId: "75046196230", appId: "1:75046196230:web:b5d593b1fff9d7269b5f87", measurementId: "G-906PJ225X0" };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const storage = firebase.storage();
-firebase.auth().signInAnonymously().catch(e=>console.log(e));
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const CLOUD = "bhsldgrm"; const PRESET = "Mitro_films";
+let allFilms = [];
 
-let myVideoURL=""; let myVideoFile=null; let likes=0; let totalLikes=0; let currentFilm=""; let currentFilmId=""; let currentFilmDoc=null;
-let userName=localStorage.getItem('mitro_name')||"Mitro";
-let userHandle=localStorage.getItem('mitro_handle')||"@mitro_films";
-let userCity=localStorage.getItem('mitro_city')||"Kitale, Kenya";
-let allFilms=[];
+window.toggleUpload = () => { const b=document.getElementById('uploadBox'); b.style.display = b.style.display==='block'?'none':'block'; }
 
-function hideAll(){['home','player','uploadPage','profilePage','createProfilePage'].forEach(id=>document.getElementById(id).style.display='none');}
-function showUpload(){hideAll();document.getElementById('uploadPage').style.display='block';}
-function showProfile(){hideAll();document.getElementById('profilePage').style.display='block';}
-function showCreateProfile(){hideAll();document.getElementById('createProfilePage').style.display='block';}
-function goHome(){hideAll();document.getElementById('home').style.display='block';}
-
-function saveProfile(){
-  let n=document.getElementById('newName').value; let u=document.getElementById('newUser').value; let c=document.getElementById('newCity').value;
-  if(n) userName=n; if(u) userHandle=u; if(c) userCity=c;
-  localStorage.setItem('mitro_name',userName); localStorage.setItem('mitro_handle',userHandle); localStorage.setItem('mitro_city',userCity);
-  document.getElementById('profileName').innerText=userName;
-  document.getElementById('creatorName').innerText=userName;
-  document.getElementById('avatarLetter').innerText=userName.charAt(0).toUpperCase();
-  document.getElementById('profileUser').innerText=userHandle+" • "+userCity;
-  alert("Profile saved! Welcome "+userName); showProfile();
-}
-
-async function loadWorldFilms(){
+window.uploadFilm = async () => {
+  const title=document.getElementById('title').value.trim();
+  const uploader=document.getElementById('uploader').value.trim();
+  const file=document.getElementById('file').files[0];
+  if(!title||!uploader||!file) return alert("Please add Title, Your Name and Video!");
+  const btn=document.getElementById('upBtn'); btn.disabled=true; btn.textContent="Uploading... Please wait";
+  document.getElementById('progress').style.display='block';
+  document.getElementById('status').textContent="Uploading to Cloudinary (worldwide)... 0%";
   try{
-    let snap = await db.collection('films').orderBy('createdAt','desc').limit(50).get();
-    allFilms=[];
-    let container=document.getElementById('myFilms'); container.innerHTML='';
-    let pf=document.getElementById('profileFilms'); pf.innerHTML='';
-    let count=0;
-    snap.forEach(doc=>{
-      let f=doc.data(); f.id=doc.id; allFilms.push(f); count++;
-      let div=document.createElement('div'); div.className='t tNew filmCard'; div.setAttribute('data-name',f.name); div.style.marginTop='10px';
-      div.innerHTML=f.name+'<br><div class="small">By '+f.creator+'</div>';
-      div.onclick=function(){openFilm(f.name, f.id);};
-      container.appendChild(div);
-      if(f.creator===userName){ let p=document.createElement('p'); p.innerText="🎬 "+f.name; pf.appendChild(p); }
-    });
-    document.getElementById('statFilms').innerText=count;
-    if(count===0){ pf.innerHTML="<p class='small'>No films yet. Be the first to upload!</p>"; }
-    // visitor counter
-    let vRef=db.collection('stats').doc('visitors');
-    let vDoc=await vRef.get();
-    let vCount=1;
-    if(vDoc.exists){ vCount=(vDoc.data().count||0)+1; await vRef.update({count:vCount}); }
-    else{ await vRef.set({count:1}); }
-    document.getElementById('visitorBar').innerText="👀 "+vCount+" people have opened Mitro Films";
-    document.getElementById('statViews').innerText=vCount;
-  }catch(e){ console.log(e); document.getElementById('visitorBar').innerText="👀 Welcome to Mitro Films"; }
+    const fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET);
+    const xhr=new XMLHttpRequest();
+    xhr.open('POST',`https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);
+    xhr.upload.onprogress=e=>{ if(e.lengthComputable){ const p=Math.round(e.loaded/e.total*100); document.getElementById('bar').style.width=p+'%'; document.getElementById('status').textContent=`Uploading... ${p}%`; } };
+    const videoUrl=await new Promise((res,rej)=>{ xhr.onload=()=>{ const j=JSON.parse(xhr.responseText); j.secure_url?res(j.secure_url):rej(j); }; xhr.onerror=()=>rej("Upload failed"); xhr.send(fd); });
+    await addDoc(collection(db,"films"),{title,desc:document.getElementById('desc').value, uploader, cat:document.getElementById('cat').value, videoUrl, likes:0, comments:[], createdAt:serverTimestamp()});
+    alert("🎉 Film is LIVE worldwide!"); location.reload();
+  }catch(e){ console.error(e); alert("Upload failed: "+JSON.stringify(e).slice(0,200)+"\nCheck preset is Unsigned"); btn.disabled=false; btn.textContent="Upload Worldwide 🌍"; }
 }
 
-function openFilm(name, id){
-  currentFilm=name; currentFilmId=id||"";
-  let found = allFilms.find(f=>f.id===id);
-  if(found){ currentFilmDoc=found; likes=found.likes||0; }
-  else{ likes=0; currentFilmDoc=null; }
-  document.getElementById('likeCount').innerText=likes;
-  hideAll(); document.getElementById('player').style.display='block';
-  document.getElementById('filmTitle').innerText=name;
-  document.getElementById('creatorName').innerText= found ? found.creator : userName;
-  if(found && found.videoURL){ document.getElementById('mainVideo').src=found.videoURL; }
-  else{ document.getElementById('mainVideo').src="https://www.w3schools.com/html/mov_bbb.mp4"; }
-  showComments();
+const q=query(collection(db,"films"),orderBy("createdAt","desc"));
+onSnapshot(q,snap=>{ allFilms=snap.docs.map(d=>({id:d.id,...d.data()})); render(); });
+
+window.render=()=>{
+  const term=document.getElementById('search').value.toLowerCase();
+  const list=allFilms.filter(f=>(f.title||'').toLowerCase().includes(term));
+  document.getElementById('films').innerHTML = list.length? list.map(f=>`
+  <div class="card"><video controls preload="metadata" src="${f.videoUrl}"></video>
+  <div class="pad"><b>${f.title||'Untitled'}</b> <span class="small">• ${f.cat||''} • by ${f.uploader||'Unknown'}</span>
+  <p class="small">${f.desc||''}</p>
+  <div class="row"><button class="like" onclick="likeFilm('${f.id}',${f.likes||0})">❤️ ${f.likes||0} Likes</button><span class="small">${f.comments?.length||0} comments</span></div>
+  <div class="row"><input id="c-${f.id}" placeholder="Add a comment..."><button onclick="addComment('${f.id}')">Comment</button></div>
+  <div>${(f.comments||[]).map((c,i)=>`<div class="comment"><span><b>${c.name}:</b> ${c.text}</span><span class="del" onclick="deleteComment('${f.id}',${i})">✕ Delete</span></div>`).join('')}</div></div>`).join('')
+  : `<p style="text-align:center;padding:40px">No films yet. Be the first to upload! 🎬</p>`;
 }
-function showComments(){
-  let list=document.getElementById('commentsList'); list.innerHTML="";
-  let arr = currentFilmDoc ? (currentFilmDoc.comments||[]) : [];
-  // For built-in films, show old local comments
-  if(!currentFilmDoc){
-    let defaults={'The Future Phone':["@mitro_films: This film is fire 🔥"],'Diani Curse':["@fan2: I was scared 😱"],'Nairobi Loop':["@fan3: Nairobi represent!"],'Samburu Spirit':["@Mitro: I'm proud of my project 😊"]};
-    arr = defaults[currentFilm]||[];
-    arr.forEach(txt=>{
-      let d=document.createElement('div'); d.className='comment'; d.innerHTML="<span>"+txt+"</span>";
-      list.appendChild(d);
-    });
-    if(arr.length==0) list.innerHTML="<p class='small'>No comments yet. Be the first!</p>";
-    return;
-  }
-  if(arr.length==0){list.innerHTML="<p class='small'>No comments yet. Be the first!</p>"; return;}
-  arr.forEach(c=>{
-    let d=document.createElement('div'); d.className='comment';
-    let textSpan=document.createElement('span'); textSpan.innerText="@"+c.author+": "+c.text;
-    d.appendChild(textSpan);
-    // DELETE BUTTON - only for your own comments, fixes typos
-    if(c.author===userName){
-      let del=document.createElement('button'); del.className='delBtn'; del.innerText="❌ Delete";
-      del.onclick=function(){ deleteComment(c.id); };
-      d.appendChild(del);
-    }
-    list.appendChild(d);
-  });
+
+window.likeFilm=async(id,cur)=>{ await updateDoc(doc(db,"films",id),{likes:cur+1}); }
+window.addComment=async(id)=>{
+  const inp=document.getElementById('c-'+id); const text=inp.value.trim(); if(!text) return;
+  const name=prompt("Your name for comment:")||"Guest";
+  const f=allFilms.find(x=>x.id===id);
+  await updateDoc(doc(db,"films",id),{comments:[...(f.comments||[]),{name,text,at:Date.now()}]});
+  inp.value='';
 }
-async function postComment(){
-  let t=document.getElementById('commentText').value.trim();
-  if(!t){alert("Type a comment first"); return;}
-  if(!currentFilmDoc){ alert("This is a demo film. Upload a real film to comment worldwide!"); return; }
-  let newComment={id:Date.now().toString(), author:userName, text:t, time:Date.now()};
-  let newArr=[...(currentFilmDoc.comments||[]), newComment];
-  await db.collection('films').doc(currentFilmId).update({comments:newArr});
-  currentFilmDoc.comments=newArr;
-  document.getElementById('commentText').value=""; showComments();
-}
-async function deleteComment(commentId){
+window.deleteComment=async(id,idx)=>{
   if(!confirm("Delete this comment?")) return;
-  let newArr=(currentFilmDoc.comments||[]).filter(c=>c.id!==commentId);
-  await db.collection('films').doc(currentFilmId).update({comments:newArr});
-  currentFilmDoc.comments=newArr; showComments();
-  alert("Comment deleted!");
+  const f=allFilms.find(x=>x.id===id); const nc=[...f.comments]; nc.splice(idx,1);
+  await updateDoc(doc(db,"films",id),{comments:nc});
 }
-function previewVideo(){ let f=document.getElementById('videoFile').files[0]; if(f){ myVideoFile=f; myVideoURL=URL.createObjectURL(f); alert("Selected: "+f.name); } }
-async function publish(){
-  let name=document.getElementById('filmName').value.trim() || "My New Film";
-  if(!myVideoFile){alert("Choose a video first!"); return;}
-  document.getElementById('publishBtn').innerText="Uploading... Please wait...";
-  document.getElementById('uploadStatus').innerText="Uploading to worldwide cloud...";
-  try{
-    let fileName=Date.now()+"_"+myVideoFile.name.replace(/[^a-zA-Z0-9.]/g,"_");
-    let ref=storage.ref('films/'+fileName);
-    await ref.put(myVideoFile);
-    let url=await ref.getDownloadURL();
-    let docRef=await db.collection('films').add({name:name, creator:userName, videoURL:url, likes:0, comments:[], createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    document.getElementById('publishBtn').innerText="Publish Film";
-    document.getElementById('uploadStatus').innerText="";
-    alert("Published worldwide! Everyone in the world can now see "+name+"! 🌍");
-    myVideoFile=null; document.getElementById('filmName').value="";
-    await loadWorldFilms();
-    openFilm(name, docRef.id);
-  }catch(e){ alert("Upload failed: "+e.message); document.getElementById('publishBtn').innerText="Publish Film"; }
-}
-async function likeFilm(){
-  likes++; totalLikes++; document.getElementById('likeCount').innerText=likes; document.getElementById('statLikes').innerText=totalLikes;
-  if(currentFilmDoc){ await db.collection('films').doc(currentFilmId).update({likes:likes}); currentFilmDoc.likes=likes; }
-}
-function shareFilm(){ let link="https://mitrofilms.app/watch/"+currentFilm.replace(/ /g,"-").toLowerCase(); if(navigator.share){navigator.share({title:currentFilm, text:"Watch "+currentFilm+" on MITRO FILMS", url:link});} else{alert("Share this link:\n"+link);} }
-function pick(el){document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on')); el.classList.add('on');}
-function doSearch(){ let v=document.getElementById('searchBox').value.toLowerCase().trim(); let bar=document.getElementById('resultBar'); if(v==""){clearSearch(); return;} let count=0; document.querySelectorAll('.filmCard').forEach(c=>{ let n=c.getAttribute('data-name').toLowerCase(); if(n.includes(v)){c.style.display='block'; count++;} else{c.style.display='none';} }); let feat=document.getElementById('featureCard'); if("the future phone".includes(v)){feat.style.display='block'; count++;} else{feat.style.display='none';} bar.style.display='block'; if(count==0){bar.innerText="No results for '"+v+"' 😔 Try another name";} else{bar.innerText="Found "+count+" result(s) for '"+v+"' ✅ Tap a film to watch!";} }
-function clearSearch(){ document.getElementById('searchBox').value=""; document.getElementById('resultBar').style.display='none'; document.querySelectorAll('.filmCard').forEach(c=>c.style.display='block'); document.getElementById('featureCard').style.display='block'; }
-function doSearchFocus(){goHome();document.getElementById('searchBox').focus();}
-
-// Init profile UI + load world films
-document.getElementById('profileName').innerText=userName;
-document.getElementById('creatorName').innerText=userName;
-document.getElementById('avatarLetter').innerText=userName.charAt(0).toUpperCase();
-document.getElementById('profileUser').innerText=userHandle+" • "+userCity;
-loadWorldFilms();
-</script>
-</body>
-  </html>
+</script></body></html>
