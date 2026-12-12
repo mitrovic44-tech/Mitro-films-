@@ -1,487 +1,225 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>MITRO FILMS — Watch Worldwide</title>
-  <style>
-    :root {
-      --bg: #141414; --surface: #181818; --surface-2: #242424;
-      --border: #2f2f2f; --red: #e50914; --red-hover: #f6121d;
-      --text: #ffffff; --muted: #b3b3b3;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; padding-bottom: 76px; background: var(--bg); color: var(--text);
-      font-family: "Helvetica Neue", Netflix Sans, system-ui, Arial, sans-serif; overflow-x: hidden;
-    }
-    header {
-      position: fixed; top: 0; left: 0; right: 0; padding: 12px 4%;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 50;
-      background: linear-gradient(180deg, rgba(0,0,0,0.92) 15%, transparent); transition: background 0.25s;
-    }
-    header.scrolled { background: #0b0b0b; border-bottom: 1px solid #222; }
-    .logo { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--red); cursor: pointer; white-space: nowrap; }
-    .logo span { color: #fff; font-weight: 800; }
-    #search {
-      width: 100%; max-width: 240px; padding: 8px 14px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.75); color: #fff; font-size: 13px; outline: none;
-    }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(11,11,11,0.96); backdrop-filter: blur(14px); border-top: 1px solid #262626;
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 60;
-    }
-    .nav-tab {
-      background: none; border: 0; color: #8c8c8c; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; cursor: pointer; position: relative;
-    }
-    .nav-tab.active { color: #fff; }
-    .nav-icon { font-size: 20px; line-height: 1; }
-    .nav-badge {
-      position: absolute; top: 6px; right: calc(50% - 20px); background: var(--red); color: #fff;
-      font-size: 10px; font-weight: 800; min-width: 17px; height: 17px; padding: 0 4px;
-      border-radius: 999px; display: none; align-items: center; justify-content: center;
-    }
-    .nav-badge.show { display: flex; }
-    .btn-red { background: var(--red); color: #fff; border: 0; padding: 9px 16px; border-radius: 4px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .btn-red:hover:not(:disabled) { background: var(--red-hover); }
-    .btn-red:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-white { background: #fff; color: #000; border: 0; padding: 11px 22px; border-radius: 4px; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .btn-glass { background: rgba(109,109,110,0.72); color: #fff; border: 0; padding: 11px 18px; border-radius: 4px; font-weight: 700; font-size: 14px; cursor: pointer; }
-    .hero {
-      position: relative; min-height: 66vh; display: flex; align-items: flex-end;
-      padding: 96px 4% 52px; background-size: cover; background-position: center; background-color: #0b0b0b;
-    }
-    .hero::before {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(90deg, rgba(20,20,20,0.95) 0%, rgba(20,20,20,0.55) 60%, transparent 100%),
-                  linear-gradient(0deg, #141414 4%, transparent 45%);
-    }
-    .hero-content { position: relative; z-index: 2; max-width: 560px; }
-    .hero-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 2px; margin-bottom: 10px; }
-    .n-badge { background: var(--red); color: #fff; padding: 2px 6px; border-radius: 2px; font-weight: 900; }
-    .hero-title { font-size: clamp(26px, 5vw, 48px); font-weight: 900; line-height: 1.08; margin: 0 0 10px; }
-    .hero-meta { font-size: 13px; color: #46d369; font-weight: 700; margin-bottom: 10px; }
-    .hero-meta span { color: var(--muted); font-weight: 500; }
-    .hero-desc { font-size: 14px; line-height: 1.5; color: #e5e5e5; margin: 0 0 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
-    .filter-bar { display: flex; gap: 8px; padding: 6px 4% 14px; overflow-x: auto; scrollbar-width: none; }
-    .pill { background: rgba(255,255,255,0.08); color: #ddd; border: 1px solid rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .pill.active { background: #fff; color: #000; border-color: #fff; }
-    .row-section { margin-bottom: 24px; }
-    .row-heading { font-size: 18px; font-weight: 800; margin: 0 0 10px; padding: 0 4%; }
-    .row-track { display: flex; gap: 12px; overflow-x: auto; padding: 4px 4% 12px; scrollbar-width: thin; }
-    .poster-card { flex: 0 0 210px; background: var(--surface); border-radius: 6px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
-    @media (max-width: 600px) { .poster-card { flex: 0 0 170px; } }
-    .poster-card:hover { transform: scale(1.05); }
-    .poster-thumb { width: 100%; aspect-ratio: 16/9; background: #000; }
-    .poster-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .poster-info { padding: 9px 10px; }
-    .poster-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .poster-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 3px; }
-    #downloadsView { display: none; padding: 80px 4% 30px; max-width: 800px; margin: 0 auto; }
-    .dl-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-    .dl-thumb { width: 112px; aspect-ratio: 16/9; border-radius: 4px; object-fit: cover; background: #000; flex-shrink: 0; }
-    .dl-meta { flex: 1; min-width: 0; }
-    .dl-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dl-sub { font-size: 12px; color: var(--muted); }
-    .dl-bar-wrap { height: 6px; background: #333; border-radius: 999px; overflow: hidden; margin-top: 6px; }
-    .dl-bar-fill { height: 100%; background: #46d369; width: 0%; transition: width 0.15s; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100; overflow-y: auto; }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 100%; max-width: 760px; overflow: hidden; position: relative; margin: auto; }
-    .modal-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.25); font-size: 16px; cursor: pointer; z-index: 10; }
-    .watch-video { width: 100%; max-height: 56vh; background: #000; display: block; }
-    .watch-body { padding: 18px 20px 24px; }
-    .watch-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-    .watch-title { font-size: 22px; font-weight: 800; margin: 0; }
-    .watch-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
-    .watch-desc { color: #ddd; font-size: 14px; line-height: 1.5; margin: 12px 0 16px; }
-    .action-btn { background: var(--surface-2); color: #fff; border: 1px solid var(--border); padding: 8px 14px; border-radius: 4px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .action-btn.liked { background: var(--red); border-color: var(--red); }
-    input, textarea, select { width: 100%; padding: 10px 12px; margin: 6px 0; border-radius: 4px; border: 1px solid #3a3a3a; background: #222; color: #fff; font-size: 14px; }
-    .comment-bar { display: flex; gap: 8px; margin-top: 10px; }
-    .comment-bar input { margin: 0; }
-    .comments-wrap { margin-top: 12px; max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .comment-item { background: var(--surface-2); padding: 8px 12px; border-radius: 6px; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
-    .del { color: #ff5c5c; cursor: pointer; font-weight: 700; }
-    .profile-avatar-lg { width: 56px; height: 56px; border-radius: 50%; background: var(--red); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; margin-bottom: 10px; }
-    .auth-err { color: #ff6b72; font-size: 13px; min-height: 18px; margin: 6px 0; }
-    #progress { height: 6px; background: #333; border-radius: 4px; overflow: hidden; display: none; margin: 10px 0 6px; }
-    #bar { height: 100%; width: 0%; background: var(--red); transition: width 0.2s; }
-    .empty-state { text-align: center; padding: 90px 16px 60px; color: var(--muted); }
-  </style>
-</head><body>
-  <header id="navbar">
-    <div class="logo" onclick="switchTab('home')">MITRO <span>FILMS</span></div>
-    <input id="search" placeholder="Search films..." oninput="if(activeTab!=='home') switchTab('home'); render();">
-  </header>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MITRO FILMS</title>
+<style>
+*{box-sizing:border-box}body{margin:0 0 74px;background:#141414;color:#fff;font-family:Arial,sans-serif;overflow-x:hidden}
+header{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4%;background:linear-gradient(180deg,#000,transparent)}
+.logo{font-size:22px;font-weight:900;color:#e50914;cursor:pointer}.logo span{color:#fff}
+#search{max-width:220px;width:100%;padding:8px 12px;border-radius:99px;border:1px solid #444;background:rgba(0,0,0,.75);color:#fff}
+.hero{position:relative;min-height:60vh;display:flex;align-items:flex-end;padding:90px 4% 44px;background-size:cover;background-position:center}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,20,.95),transparent),linear-gradient(0deg,#141414,transparent 50%)}
+.hero-c{position:relative;z-index:2;max-width:520px}.hero h1{margin:6px 0;font-size:clamp(26px,5vw,44px)}.hero p{color:#ddd;font-size:14px}
+.filters{display:flex;gap:8px;padding:8px 4% 12px;overflow-x:auto}.pill{background:#222;color:#ccc;border:1px solid #333;padding:6px 13px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.pill.active{background:#fff;color:#000;font-weight:700}
+.row-h{margin:14px 4% 8px;font-size:18px;font-weight:800}.track{display:flex;gap:10px;overflow-x:auto;padding:0 4% 14px}
+.card{flex:0 0 185px;background:#181818;border-radius:6px;overflow:hidden;cursor:pointer}.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.card-b{padding:8px}.card-t{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-s{font-size:11px;color:#aaa;display:flex;justify-content:space-between;margin-top:3px}
+.btn{background:#e50914;color:#fff;border:0;padding:9px 15px;border-radius:4px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.5}
+.btn-w{background:#fff;color:#000;border:0;padding:10px 18px;border-radius:4px;font-weight:800;cursor:pointer}
+.btn-g{background:#333;color:#fff;border:0;padding:9px 14px;border-radius:4px;font-weight:700;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:14px;z-index:90;overflow-y:auto}.modal.open{display:flex}
+.box{background:#181818;border:1px solid #333;border-radius:8px;width:100%;max-width:720px;overflow:hidden;position:relative;margin:auto}
+.x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;border:1px solid #555;cursor:pointer;z-index:5}
+video.wv{width:100%;max-height:55vh;background:#000;display:block}.wb{padding:16px 20px 22px}
+input,textarea,select{width:100%;padding:10px;margin:5px 0;border-radius:4px;border:1px solid #3a3a3a;background:#222;color:#fff}
+.c-row{display:flex;gap:8px;margin-top:8px}.c-row input{margin:0}.c-item{background:#222;padding:7px 10px;border-radius:5px;margin-top:6px;font-size:13px;display:flex;justify-content:space-between}
+#dlView{display:none;padding:76px 4% 20px;max-width:760px;margin:0 auto}
+.dl-item{display:flex;gap:10px;align-items:center;background:#181818;border:1px solid #2c2c2c;padding:10px;border-radius:6px;margin-bottom:10px}
+.dl-item img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#000}
+.bar-bg{height:6px;background:#333;border-radius:99px;overflow:hidden;margin-top:6px}.bar-f{height:100%;background:#46d369;width:0%}
+.nav{position:fixed;bottom:0;left:0;right:0;height:60px;background:#0b0b0b;border-top:1px solid #242424;display:grid;grid-template-columns:repeat(4,1fr);z-index:60}
+.nav button{background:none;border:0;color:#888;font-size:11px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.nav button.active{color:#fff}.badge{position:absolute;top:5px;right:calc(50% - 18px);background:#e50914;color:#fff;font-size:10px;padding:1px 5px;border-radius:99px;display:none}.badge.show{display:block}
+</style>
+</head>
+<body>
+<header><div class="logo" onclick="tab('home')">MITRO <span>FILMS</span></div><input id="search" placeholder="Search..." oninput="render()"></header>
 
-  <div id="homeView">
-    <div id="heroArea"></div>
-    <div class="filter-bar" id="filterBar">
-      <button class="pill active" data-cat="All" onclick="setCategory('All')">All</button>
-      <button class="pill" data-cat="Action" onclick="setCategory('Action')">Action</button>
-      <button class="pill" data-cat="Drama" onclick="setCategory('Drama')">Drama</button>
-      <button class="pill" data-cat="Comedy" onclick="setCategory('Comedy')">Comedy</button>
-      <button class="pill" data-cat="Horror" onclick="setCategory('Horror')">Horror</button>
-      <button class="pill" data-cat="Documentary" onclick="setCategory('Documentary')">Documentary</button>
-      <button class="pill" data-cat="Music" onclick="setCategory('Music')">Music</button>
-      <button class="pill" data-cat="Other" onclick="setCategory('Other')">Other</button>
-    </div>
-    <div class="rows-container" id="rowsContainer"></div>
+<div id="homeView">
+  <div id="hero"></div>
+  <div class="filters" id="cats">
+    <button class="pill active" data-c="All" onclick="setCat('All')">All</button>
+    <button class="pill" data-c="Action" onclick="setCat('Action')">Action</button>
+    <button class="pill" data-c="Drama" onclick="setCat('Drama')">Drama</button>
+    <button class="pill" data-c="Comedy" onclick="setCat('Comedy')">Comedy</button>
+    <button class="pill" data-c="Horror" onclick="setCat('Horror')">Horror</button>
+    <button class="pill" data-c="Music" onclick="setCat('Music')">Music</button>
+    <button class="pill" data-c="Other" onclick="setCat('Other')">Other</button>
   </div>
+  <div id="rows"></div>
+</div>
 
-  <div id="downloadsView">
-    <h2 style="margin:0 0 4px">My Downloads</h2>
-    <p id="dlSubtitle" style="margin:0 0 16px;color:var(--muted);font-size:13px"></p>
-    <div id="downloadsList"></div>
-  </div>
+<div id="dlView"><h2 style="margin:0 0 4px">Downloads</h2><p id="dlSub" style="color:#aaa;font-size:13px;margin:0 0 14px"></p><div id="dlList"></div></div>
 
-  <nav class="bottom-nav">
-    <button class="nav-tab active" id="tab-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span><span>Home</span></button>
-    <button class="nav-tab" id="tab-upload" onclick="handleUploadClick()"><span class="nav-icon">➕</span><span>Upload</span></button>
-    <button class="nav-tab" id="tab-downloads" onclick="switchTab('downloads')"><span class="nav-icon">⬇️</span><span>Downloads</span><span class="nav-badge" id="dlBadge"></span></button>
-    <button class="nav-tab" id="tab-profile" onclick="openProfileModal()"><span class="nav-icon">👤</span><span id="profileTabLabel">Profile</span></button>
-  </nav>
+<nav class="nav">
+  <button class="active" id="t-home" onclick="tab('home')"><span>🏠</span>Home</button>
+  <button id="t-upload" onclick="needAuth(()=>openM('upM'))"><span>➕</span>Upload</button>
+  <button id="t-dl" onclick="tab('dl')"><span>⬇️</span>Downloads<span class="badge" id="badge"></span></button>
+  <button id="t-prof" onclick="openProf()"><span>👤</span><span id="pLbl">Profile</span></button>
+</nav>
 
-  <div class="modal-backdrop" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
-    <div class="modal-box" style="max-width:420px;padding:24px" id="profileModalContent"></div>
-  </div>
+<div class="modal" id="profM" onclick="if(event.target===this)closeM('profM')"><div class="box" style="max-width:400px;padding:22px" id="profB"></div></div>
+<div class="modal" id="upM" onclick="if(event.target===this)closeM('upM')"><div class="box" style="max-width:460px;padding:22px">
+  <button class="x" onclick="closeM('upM')">✕</button><h3 style="margin:0 0 8px">Upload Film</h3>
+  <input id="fTitle" maxlength="100" placeholder="Film Title *"><textarea id="fDesc" rows="2" maxlength="500" placeholder="Description"></textarea>
+  <input id="fUp" maxlength="50" placeholder="Your Name *"><select id="fCat"><option>Action</option><option>Drama</option><option>Comedy</option><option>Horror</option><option>Music</option><option>Other</option></select>
+  <input type="file" id="fFile" accept="video/*"><div class="bar-bg" id="uProg" style="display:none"><div class="bar-f" id="uBar" style="background:#e50914"></div></div>
+  <p id="uSt" style="font-size:12px;color:#aaa"></p><button class="btn" style="width:100%" id="uBtn" onclick="uploadFilm()">Publish</button>
+</div></div>
+<div class="modal" id="watchM" onclick="if(event.target===this)closeWatch()"><div class="box" id="watchB"></div></div>
 
-  <div class="modal-backdrop" id="uploadModal" onclick="if(event.target===this) closeUpload()">
-    <div class="modal-box" style="max-width:480px;padding:24px">
-      <button class="modal-close" onclick="closeUpload()">✕</button>
-      <h2 style="margin:0 0 10px">Upload Film Worldwide 🎬</h2>
-      <input id="title" maxlength="100" placeholder="Film Title *">
-      <textarea id="desc" rows="3" maxlength="500" placeholder="Description"></textarea>
-      <input id="uploader" maxlength="50" placeholder="Your Name *">
-      <select id="cat"><option>Action</option><option>Drama</option><option>Comedy</option><option>Horror</option><option>Documentary</option><option>Music</option><option>Other</option></select>
-      <input type="file" id="file" accept="video/mp4,video/webm,video/quicktime">
-      <div id="progress"><div id="bar"></div></div>
-      <p id="status" style="color:#b3b3b3;font-size:13px;margin:4px 0 12px"></p>
-      <button class="btn-red" style="width:100%;padding:12px" id="upBtn" onclick="uploadFilm()">Publish Film</button>
-    </div>
-  </div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateProfile,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,onSnapshot,updateDoc,doc,increment,serverTimestamp,query,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  <div class="modal-backdrop" id="watchModal" onclick="if(event.target===this) closeWatch()">
-    <div class="modal-box" id="watchContent"></div>
-  </div>
-<!-- PART_2A_END -->  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, updateDoc, doc, increment, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyC93HIzHUBUzujF6zTqkkDptLL3LWfk0bo",authDomain:"mitro-films.firebaseapp.com",projectId:"mitro-films",storageBucket:"mitro-films.firebasestorage.app",messagingSenderId:"75046196230",appId:"1:75046196230:web:b5d593b1fff9d7269b5f87",measurementId:"G-906PJ225X0"});
+const auth=getAuth(app), db=getFirestore(app), CLOUD="bhsldgrm", PRESET="Mitro_films";
+let user=null, pending=null, films=[], cat="All", watchId=null, curTab="home";
+const activeDl={}, liked=JSON.parse(localStorage.getItem('m_likes')||'{}');
 
-    const firebaseConfig = { apiKey: "AIzaSyC93HIzHUBUzujF6zTqkkDptLL3LWfk0bo", authDomain: "mitro-films.firebaseapp.com", projectId: "mitro-films", storageBucket: "mitro-films.firebasestorage.app", messagingSenderId: "75046196230", appId: "1:75046196230:web:b5d593b1fff9d7269b5f87", measurementId: "G-906PJ225X0" };
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const CLOUD = "bhsldgrm", PRESET = "Mitro_films", MAX_MB = 100;
+const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const safeUrl=u=>(typeof u==='string'&&u.startsWith(`https://res.cloudinary.com/${CLOUD}/`))?u:'';
+const poster=u=>{const c=safeUrl(u);return c?c.replace('/video/upload/','/video/upload/so_1,w_640,c_fill,q_auto,f_jpg/').replace(/\.\w+$/i,'.jpg'):'';};
+const pName=u=>u?(u.displayName||u.email.split('@')[0]).slice(0,30):'';
 
-    let currentUser = null, pendingAction = null, allFilms = [], selectedCategory = "All", activeWatchId = null, activeTab = "home";
-    const activeDownloads = {};
-    const likedFilms = JSON.parse(localStorage.getItem('mitro_likes') || '{}');
+function idbOp(){return new Promise((r,j)=>{const q=indexedDB.open('MitroDB',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);});}
+const putBlob=async(k,b)=>{const d=await idbOp();return new Promise((r,j)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(b,k);t.oncomplete=r;t.onerror=()=>j(t.error);});};
+const getBlob=async k=>{const d=await idbOp();return new Promise((r,j)=>{const t=d.transaction('v','readonly');const q=t.objectStore('v').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>j(q.error);});};
+const delBlob=async k=>{const d=await idbOp();return new Promise((r,j)=>{const t=d.transaction('v','readwrite');t.objectStore('v').delete(k);t.oncomplete=r;t.onerror=()=>j(t.error);});};
 
-    window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30));
+const dlKey=()=>user?`m_dl_${user.uid}`:null;
+const getSaved=()=>dlKey()?JSON.parse(localStorage.getItem(dlKey())||'[]'):[];
+const setSaved=v=>{if(dlKey()){localStorage.setItem(dlKey(),JSON.stringify(v));updBadge();}};
+function updBadge(){const b=document.getElementById('badge'),a=Object.keys(activeDl).length,s=getSaved().length,t=a||s;b.textContent=a?`${a}↓`:s;b.classList.toggle('show',t>0);}
 
-    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const safeVideoUrl = u => (typeof u === 'string' && u.startsWith(`https://res.cloudinary.com/${CLOUD}/`)) ? u : '';
-    const getPosterUrl = u => { const c = safeVideoUrl(u); return c ? c.replace('/video/upload/', '/video/upload/so_1,w_720,c_fill,q_auto,f_jpg/').replace(/\.(mp4|webm|mov|mkv)$/i, '.jpg') : ''; };
-    const getProfileName = u => u ? (u.displayName || u.email?.split('@')[0] || 'Member').trim().slice(0, 40) : '';
+window.openM=id=>document.getElementById(id).classList.add('open');
+window.closeM=id=>document.getElementById(id).classList.remove('open');
+window.tab=t=>{curTab=t;document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.getElementById('t-'+t)?.classList.add('active');document.getElementById('homeView').style.display=t==='home'?'block':'none';document.getElementById('dlView').style.display=t==='dl'?'block':'none';t==='dl'?renderDl():render();};
+window.setCat=c=>{cat=c;document.querySelectorAll('#cats .pill').forEach(p=>p.classList.toggle('active',p.dataset.c===c));render();};
 
-    function openVideoDB() {
-      return new Promise((res, rej) => {
-        const r = indexedDB.open('MitroDownloadsDB', 1);
-        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('videos')) r.result.createObjectStore('videos'); };
-        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-      });
-    }
-    async function saveVideoBlob(k, b) { const idb = await openVideoDB(); return new Promise((res, rej) => { const tx = idb.transaction('videos', 'readwrite'); tx.objectStore('videos').put(b, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
-    async function getVideoBlob(k) { const idb = await openVideoDB(); return new Promise((res, rej) => { const tx = idb.transaction('videos', 'readonly'); const req = tx.objectStore('videos').get(k); req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error); }); }
-    async function deleteVideoBlob(k) { const idb = await openVideoDB(); return new Promise((res, rej) => { const tx = idb.transaction('videos', 'readwrite'); tx.objectStore('videos').delete(k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+function needAuth(fn){if(user){fn();return true;}pending=fn;openProf("Sign in or create a profile to upload, comment, or download.");return false;}
 
-    const getDlKey = () => currentUser ? `mitro_downloads_${currentUser.uid}` : null;
-    const getSavedDownloads = () => { const k = getDlKey(); if (!k) return []; try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
-    const setSavedDownloads = list => { const k = getDlKey(); if (!k) return; localStorage.setItem(k, JSON.stringify(list)); updateDownloadBadge(); };
-    const isFilmDownloaded = id => getSavedDownloads().some(d => d.id === id);
+window.openProf=(msg="")=>{
+  const b=document.getElementById('profB');
+  b.innerHTML=user?`<button class="x" onclick="closeM('profM')">✕</button><h3>@${esc(pName(user))}</h3><p style="color:#aaa;font-size:13px">${esc(user.email)}</p>
+    <button class="btn" style="width:100%;margin-bottom:8px" onclick="closeM('profM');openM('upM')">+ Upload Film</button>
+    <button class="btn-g" style="width:100%;margin-bottom:8px" onclick="closeM('profM');tab('dl')">⬇️ My Downloads (${getSaved().length})</button>
+    <button class="btn-g" style="width:100%" onclick="signOut(auth);closeM('profM')">Sign Out</button>`
+  :`<button class="x" onclick="closeM('profM')">✕</button><h3>Profile</h3><p style="color:#aaa;font-size:13px">${esc(msg||'Watch free. Create a profile to upload, comment & download.')}</p>
+    <input id="pn" placeholder="Name / @handle (new accounts)"><input id="pe" type="email" placeholder="Email"><input id="pp" type="password" placeholder="Password (6+ chars)">
+    <div id="perr" style="color:#ff6b72;font-size:12px"></div>
+    <button class="btn" style="width:100%;margin-top:6px" onclick="doLogin()">Sign In</button>
+    <button class="btn-g" style="width:100%;margin-top:6px" onclick="doSignup()">Create Profile</button>`;
+  openM('profM');
+};
+window.doLogin=async()=>{document.getElementById('perr').textContent='';try{await signInWithEmailAndPassword(auth,pe.value.trim(),pp.value);}catch(e){perr.textContent=e.message;}};
+window.doSignup=async()=>{document.getElementById('perr').textContent='';try{const c=await createUserWithEmailAndPassword(auth,pe.value.trim(),pp.value);if(pn.value.trim())await updateProfile(c.user,{displayName:pn.value.trim().slice(0,30)});}catch(e){perr.textContent=e.message;}};
 
-    function updateDownloadBadge() {
-      const badge = document.getElementById('dlBadge');
-      const activeCnt = Object.keys(activeDownloads).length, savedCnt = getSavedDownloads().length;
-      const tot = activeCnt > 0 ? activeCnt : savedCnt;
-      if (tot > 0) { badge.textContent = activeCnt > 0 ? `${activeCnt}↓` : savedCnt; badge.classList.add('show'); }
-      else badge.classList.remove('show');
-    }
+onAuthStateChanged(auth,u=>{
+  user=u;pLbl.textContent=u?`@${pName(u)}`:'Profile';
+  if(u&&!fUp.value)fUp.value=pName(u);
+  if(document.getElementById('profM').classList.contains('open'))openProf();
+  if(u&&pending){const fn=pending;pending=null;closeM('profM');fn();}
+  updBadge();render();if(curTab==='dl')renderDl();if(watchId)renderWatch(watchId,false);
+});
 
-    window.switchTab = tab => {
-      activeTab = tab;
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-      document.getElementById(`tab-${tab}`)?.classList.add('active');
-      document.getElementById('homeView').style.display = tab === 'home' ? 'block' : 'none';
-      document.getElementById('downloadsView').style.display = tab === 'downloads' ? 'block' : 'none';
-      if (tab === 'downloads') renderDownloads(); else render();
-    };
+window.uploadFilm=async()=>{
+  if(!needAuth(()=>uploadFilm()))return;
+  const title=fTitle.value.trim(),up=fUp.value.trim(),file=fFile.files[0];
+  if(!title||!up||!file)return alert("Fill Title, Name, and Video!");
+  if(file.size>100*1024*1024)return alert("Max 100MB!");
+  uBtn.disabled=true;uBtn.textContent="Uploading...";uProg.style.display='block';
+  try{
+    const fd=new FormData();fd.append('file',file);fd.append('upload_preset',PRESET);
+    const videoUrl=await new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);uBar.style.width=p+'%';uSt.textContent=`Uploading... ${p}%`;}};x.onload=()=>{const j=JSON.parse(x.responseText||'{}');j.secure_url?res(j.secure_url):rej(new Error(j.error?.message||'Upload failed'));};x.onerror=()=>rej(new Error('Network error'));x.send(fd);});
+    await addDoc(collection(db,"films"),{title,desc:fDesc.value.trim(),uploader:up,cat:fCat.value,videoUrl,ownerUid:user.uid,likes:0,comments:[],createdAt:serverTimestamp()});
+    alert("🎉 Live!");location.reload();
+  }catch(e){alert(e.message);uBtn.disabled=false;uBtn.textContent="Publish";}
+};
 
-    function requireProfile(fn) {
-      if (currentUser) { fn(); return true; }
-      pendingAction = fn;
-      openProfileModal("Sign in or create a profile to upload, comment, or download films.");
-      return false;
-    }
+onSnapshot(query(collection(db,"films"),orderBy("createdAt","desc")),s=>{films=s.docs.map(d=>({id:d.id,...d.data()}));render();if(watchId)renderWatch(watchId,false);});
+const card=f=>`<div class="card" onclick="openWatch('${esc(f.id)}')"><img src="${esc(poster(f.videoUrl))}" loading="lazy"><div class="card-b"><div class="card-t">${esc(f.title||'Untitled')}</div><div class="card-s"><span>${esc(f.cat||'Other')}</span><span>❤️ ${f.likes||0}</span></div></div></div>`;
 
-    window.openProfileModal = (reason = "") => {
-      const box = document.getElementById('profileModalContent');
-      if (currentUser) {
-        const name = getProfileName(currentUser), dlCnt = getSavedDownloads().length;
-        box.innerHTML = `<button class="modal-close" onclick="closeProfileModal()">✕</button>
-          <div class="profile-avatar-lg">${esc(name.charAt(0).toUpperCase() || 'M')}</div>
-          <h2 style="margin:0 0 4px">@${esc(name)}</h2>
-          <p style="color:var(--muted);font-size:13px;margin:0 0 16px">${esc(currentUser.email || '')} • ${dlCnt} saved downloads</p>
-          <button class="btn-red" style="width:100%;padding:11px;margin-bottom:8px" onclick="closeProfileModal(); openUploadModal();">+ Upload a Film</button>
-          <button class="action-btn" style="width:100%;padding:11px;margin-bottom:8px" onclick="closeProfileModal(); switchTab('downloads');">⬇️ View My Downloads (${dlCnt})</button>
-          <button class="action-btn" style="width:100%;padding:11px" onclick="logoutProfile()">Sign Out</button>`;
-      } else {
-        box.innerHTML = `<button class="modal-close" onclick="closeProfileModal()">✕</button>
-          <h2 style="margin:0 0 6px">Mitro Profile</h2>
-          <p style="color:var(--muted);font-size:13px;margin:0 0 12px">${esc(reason || "Watch freely. Create a profile to upload, comment, and save downloads.")}</p>
-          <input id="profName" maxlength="30" placeholder="Profile Name / @handle (new accounts)">
-          <input id="profEmail" type="email" autocomplete="email" placeholder="Email address">
-          <input id="profPass" type="password" autocomplete="current-password" placeholder="Password (6+ chars)">
-          <div class="auth-err" id="profError"></div>
-          <button class="btn-red" style="width:100%;padding:11px;margin-bottom:8px" onclick="loginProfile()">Sign In</button>
-          <button class="action-btn" style="width:100%;padding:11px" onclick="signupProfile()">Create Profile</button>`;
-      }
-      document.getElementById('profileModal').classList.add('open');
-    };
-    window.closeProfileModal = () => document.getElementById('profileModal').classList.remove('open');
+window.render=()=>{
+  const q=search.value.toLowerCase().trim(),v=films.filter(f=>safeUrl(f.videoUrl));
+  if(!v.length){hero.innerHTML='';rows.innerHTML='<p style="text-align:center;color:#aaa;padding:60px">No films yet. Tap Profile & Upload!</p>';return;}
+  const ft=v[0];
+  hero.innerHTML=`<div class="hero" style="background-image:url('${esc(poster(ft.videoUrl))}')"><div class="hero-c"><span style="background:#e50914;padding:2px 6px;font-size:11px;font-weight:900">FEATURED</span><h1>${esc(ft.title)}</h1><p>${esc(ft.desc||'')}</p><button class="btn-w" onclick="openWatch('${esc(ft.id)}')">▶ Play</button></div></div>`;
+  const list=v.filter(f=>(cat==='All'||(f.cat||'Other')===cat)&&`${f.title||''} ${f.uploader||''} ${f.cat||''}`.toLowerCase().includes(q));
+  rows.innerHTML=`<div class="row-h">${cat==='All'&&!q?'Trending Now':esc(cat)}</div><div class="track">${list.map(card).join('')}</div>`
+    +(cat==='All'&&!q?[...new Set(list.map(f=>f.cat||'Other'))].map(c=>`<div class="row-h">${esc(c)}</div><div class="track">${list.filter(f=>(f.cat||'Other')===c).map(card).join('')}</div>`).join(''):'');
+};
 
-    window.loginProfile = async () => {
-      document.getElementById('profError').textContent = '';
-      try { await signInWithEmailAndPassword(auth, document.getElementById('profEmail').value.trim(), document.getElementById('profPass').value); }
-      catch (e) { document.getElementById('profError').textContent = e.message; }
-    };
-    window.signupProfile = async () => {
-      document.getElementById('profError').textContent = '';
-      const pn = document.getElementById('profName').value.trim().slice(0, 30);
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, document.getElementById('profEmail').value.trim(), document.getElementById('profPass').value);
-        if (pn) await updateProfile(cred.user, { displayName: pn });
-      } catch (e) { document.getElementById('profError').textContent = e.message; }
-    };
-    window.logoutProfile = async () => { await signOut(auth); closeProfileModal(); };
+window.dlFilm=id=>{
+  if(!needAuth(()=>dlFilm(id)))return;
+  if(activeDl[id]){tab('dl');closeWatch();return;}
+  const f=films.find(x=>x.id===id),u=safeUrl(f?.videoUrl);if(!u)return;
+  activeDl[id]={id,title:f.title||'Untitled',poster:poster(u),percent:0};updBadge();if(curTab==='dl')renderDl();if(watchId===id)renderWatch(id,false);
+  const x=new XMLHttpRequest();x.open('GET',u,true);x.responseType='blob';
+  x.onprogress=e=>{if(e.lengthComputable&&activeDl[id]){activeDl[id].percent=Math.round(e.loaded/e.total*100);if(curTab==='dl')renderDl();if(watchId===id)renderWatch(id,false);}};
+  x.onload=async()=>{
+    if(x.status>=200&&x.status<300&&x.response){
+      const b=x.response;await putBlob(`${user.uid}_${id}`,b).catch(()=>{});
+      const url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=`${(f.title||'film').replace(/\W+/g,'_')}.mp4`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+      const s=getSaved().filter(k=>k.id!==id);s.unshift({id,title:f.title||'Untitled',poster:poster(u),videoUrl:u,mb:(b.size/1048576).toFixed(1)});
+      delete activeDl[id];setSaved(s);
+    }else{delete activeDl[id];updBadge();alert('Download failed');}
+    if(curTab==='dl')renderDl();if(watchId===id)renderWatch(id,false);
+  };
+  x.onerror=()=>{delete activeDl[id];updBadge();if(curTab==='dl')renderDl();alert('Download error');};x.send();
+};
 
-    onAuthStateChanged(auth, u => {
-      currentUser = u;
-      document.getElementById('profileTabLabel').textContent = u ? `@${getProfileName(u)}` : 'Profile';
-      if (u && !document.getElementById('uploader').value) document.getElementById('uploader').value = getProfileName(u);
-      if (document.getElementById('profileModal').classList.contains('open')) openProfileModal();
-      if (u && pendingAction) { const fn = pendingAction; pendingAction = null; closeProfileModal(); fn(); }
-      updateDownloadBadge(); render();
-      if (activeTab === 'downloads') renderDownloads();
-      if (activeWatchId) renderWatchModal(activeWatchId, false);
-    });
+window.renderDl=()=>{
+  if(!user){dlSub.textContent='Sign in to download and view progress.';dlList.innerHTML='<button class="btn" onclick="openProf()">Sign In / Create Profile</button>';return;}
+  const a=Object.values(activeDl),s=getSaved();dlSub.textContent=`@${pName(user)} • ${s.length} saved`;
+  dlList.innerHTML=(!a.length&&!s.length?'<p style="color:#aaa">No downloads yet.</p>':'')
+    +a.map(i=>`<div class="dl-item"><img src="${esc(i.poster)}"><div style="flex:1"><div class="card-t">${esc(i.title)}</div><div style="font-size:12px;color:#aaa">${i.percent}%</div><div class="bar-bg"><div class="bar-f" style="width:${i.percent}%"></div></div></div></div>`).join('')
+    +s.map(i=>`<div class="dl-item"><img src="${esc(i.poster)}"><div style="flex:1"><div class="card-t">${esc(i.title)}</div><div style="font-size:12px;color:#aaa">${i.mb?i.mb+' MB':'Saved'}</div></div><button class="btn" onclick="playSaved('${esc(i.id)}')">▶ Play</button><button class="btn-g" onclick="delSaved('${esc(i.id)}')">✕</button></div>`).join('');
+};
+window.playSaved=async id=>{const s=getSaved().find(k=>k.id===id);if(!s)return;const b=await getBlob(`${user.uid}_${id}`).catch(()=>null);watchId=id;watchB.innerHTML=`<button class="x" onclick="closeWatch()">✕</button><video class="wv" controls autoplay playsinline src="${esc(b?URL.createObjectURL(b):safeUrl(s.videoUrl))}"></video><div class="wb"><h3>${esc(s.title)}</h3></div>`;openM('watchM');};
+window.delSaved=async id=>{if(!confirm('Delete download?'))return;setSaved(getSaved().filter(k=>k.id!==id));await delBlob(`${user.uid}_${id}`).catch(()=>{});renderDl();};
 
-    function openUploadModal() {
-      if (currentUser && !document.getElementById('uploader').value) document.getElementById('uploader').value = getProfileName(currentUser);
-      document.getElementById('uploadModal').classList.add('open');
-    }
-    window.handleUploadClick = () => requireProfile(() => openUploadModal());
-    window.closeUpload = () => document.getElementById('uploadModal').classList.remove('open');
-    window.setCategory = cat => { selectedCategory = cat; document.querySelectorAll('#filterBar .pill').forEach(p => p.classList.toggle('active', p.dataset.cat === cat)); render(); };
-
-    window.uploadFilm = async () => {
-      if (!requireProfile(() => uploadFilm())) return;
-      const title = document.getElementById('title').value.trim().slice(0, 100);
-      const desc = document.getElementById('desc').value.trim().slice(0, 500);
-      const uploader = document.getElementById('uploader').value.trim().slice(0, 50);
-      const cat = document.getElementById('cat').value;
-      const file = document.getElementById('file').files[0];
-      if (!title || !uploader || !file) return alert("Add Title, Your Name, and a Video!");
-      if (!file.type.startsWith('video/')) return alert("Only video files allowed!");
-      if (file.size > MAX_MB * 1024 * 1024) return alert(`Max ${MAX_MB}MB!`);
-
-      const btn = document.getElementById('upBtn'), st = document.getElementById('status');
-      btn.disabled = true; btn.textContent = "Uploading... Please wait";
-      document.getElementById('progress').style.display = 'block';
-      let videoUrl = "";
-      try {
-        const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', PRESET);
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);
-        xhr.upload.onprogress = e => { if (e.lengthComputable) { const p = Math.round(e.loaded / e.total * 100); document.getElementById('bar').style.width = p + '%'; st.textContent = `Uploading video... ${p}%`; } };
-        videoUrl = await new Promise((res, rej) => {
-          xhr.onload = () => { try { const j = JSON.parse(xhr.responseText); j.secure_url ? res(j.secure_url) : rej(new Error(j.error?.message || "Upload rejected")); } catch { rej(new Error(`HTTP ${xhr.status}`)); } };
-          xhr.onerror = () => rej(new Error("Network error"));
-          xhr.send(fd);
-        });
-        st.textContent = "Publishing...";
-        await addDoc(collection(db, "films"), { title, desc, uploader, cat, videoUrl, ownerUid: currentUser.uid, likes: 0, comments: [], createdAt: serverTimestamp() });
-        alert("🎉 Film is LIVE!"); location.reload();
-      } catch (e) { alert("Upload failed: " + e.message); btn.disabled = false; btn.textContent = "Publish Film"; }
-    };
-// PART_2B_1_END    onSnapshot(query(collection(db, "films"), orderBy("createdAt", "desc")), snap => {
-      allFilms = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      render();
-      if (activeWatchId) renderWatchModal(activeWatchId, false);
-    });
-
-    const buildCard = f => `<div class="poster-card" onclick="openWatch('${esc(f.id)}')">
-      <div class="poster-thumb"><img src="${esc(getPosterUrl(f.videoUrl))}" alt="${esc(f.title)}" loading="lazy"></div>
-      <div class="poster-info"><div class="poster-title">${esc(f.title || 'Untitled')}</div>
-      <div class="poster-sub"><span>${esc(f.cat || 'Other')} • ${esc(f.uploader || 'Creator')}</span><span>❤️ ${Number(f.likes) || 0}</span></div></div></div>`;
-
-    window.render = () => {
-      const term = document.getElementById('search').value.toLowerCase().trim();
-      const valid = allFilms.filter(f => safeVideoUrl(f.videoUrl));
-      if (!valid.length) {
-        document.getElementById('heroArea').innerHTML = '';
-        document.getElementById('rowsContainer').innerHTML = `<div class="empty-state"><h2>Mitro Films</h2><p>Tap <b>Profile</b> and <b>Upload</b> below to post the first film.</p></div>`;
-        return;
-      }
-      const feat = valid[0], isL = !!likedFilms[feat.id];
-      document.getElementById('heroArea').innerHTML = `<section class="hero" style="background-image:url('${esc(getPosterUrl(feat.videoUrl))}')">
-        <div class="hero-content"><div class="hero-tag"><span class="n-badge">M</span> FEATURED</div>
-        <h1 class="hero-title">${esc(feat.title)}</h1>
-        <div class="hero-meta">99% Match <span>• ${esc(feat.cat || 'Film')} • by ${esc(feat.uploader || 'Creator')}</span></div>
-        <p class="hero-desc">${esc(feat.desc || 'Watch free on Mitro Films.')}</p>
-        <div class="hero-btns"><button class="btn-white" onclick="openWatch('${esc(feat.id)}')">▶ Play</button>
-        <button class="btn-glass" onclick="likeFilm('${esc(feat.id)}')">${isL ? '❤️ Liked' : '🤍 Like'} (${Number(feat.likes) || 0})</button></div></div></section>`;
-
-      const filtered = valid.filter(f => (selectedCategory === "All" || (f.cat || "Other") === selectedCategory) && `${f.title||''} ${f.uploader||''} ${f.desc||''} ${f.cat||''}`.toLowerCase().includes(term));
-      if (!filtered.length) { document.getElementById('rowsContainer').innerHTML = `<div class="empty-state"><p>No matching films.</p></div>`; return; }
-
-      let html = '';
-      if (selectedCategory !== "All" || term) {
-        html += `<div class="row-section"><h3 class="row-heading">${term ? `Search: "${esc(term)}"` : esc(selectedCategory)}</h3><div class="row-track">${filtered.map(buildCard).join('')}</div></div>`;
-      } else {
-        html += `<div class="row-section"><h3 class="row-heading">Trending Now</h3><div class="row-track">${filtered.map(buildCard).join('')}</div></div>`;
-        [...new Set(filtered.map(f => f.cat || 'Other'))].forEach(c => {
-          html += `<div class="row-section"><h3 class="row-heading">${esc(c)}</h3><div class="row-track">${filtered.filter(f => (f.cat || 'Other') === c).map(buildCard).join('')}</div></div>`;
-        });
-      }
-      document.getElementById('rowsContainer').innerHTML = html;
-    };
-
-    window.downloadFilm = id => {
-      if (!requireProfile(() => downloadFilm(id))) return;
-      if (activeDownloads[id]) { switchTab('downloads'); closeWatch(); return; }
-      const f = allFilms.find(x => x.id === id), vUrl = safeVideoUrl(f?.videoUrl);
-      if (!vUrl) return;
-
-      activeDownloads[id] = { id, title: f.title || 'Untitled', cat: f.cat || 'Other', uploader: f.uploader || 'Creator', poster: getPosterUrl(vUrl), percent: 0 };
-      updateDownloadBadge();
-      if (activeTab === 'downloads') renderDownloads();
-      if (activeWatchId === id) renderWatchModal(id, false);
-
-      const xhr = new XMLHttpRequest();
-      xhr.open('GET', vUrl, true); xhr.responseType = 'blob';
-      xhr.onprogress = e => {
-        if (e.lengthComputable && activeDownloads[id]) {
-          activeDownloads[id].percent = Math.round((e.loaded / e.total) * 100);
-          if (activeTab === 'downloads') renderDownloads();
-          if (activeWatchId === id) renderWatchModal(id, false);
-        }
-      };
-      xhr.onload = async () => {
-        if (xhr.status >= 200 && xhr.status < 300 && xhr.response) {
-          const blob = xhr.response;
-          await saveVideoBlob(`${currentUser.uid}_${id}`, blob).catch(() => {});
-          const url = URL.createObjectURL(blob), a = document.createElement('a');
-          a.href = url; a.download = `${(f.title || 'mitro-film').replace(/[^a-z0-9-_]+/gi, '_')}.mp4`;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 5000);
-
-          const saved = getSavedDownloads().filter(x => x.id !== id);
-          saved.unshift({ id, title: f.title || 'Untitled', cat: f.cat || 'Other', uploader: f.uploader || 'Creator', poster: getPosterUrl(vUrl), videoUrl: vUrl, sizeMB: (blob.size / 1048576).toFixed(1) });
-          delete activeDownloads[id]; setSavedDownloads(saved);
-        } else { delete activeDownloads[id]; updateDownloadBadge(); alert('Download failed.'); }
-        if (activeTab === 'downloads') renderDownloads();
-        if (activeWatchId === id) renderWatchModal(id, false);
-      };
-      xhr.onerror = () => { delete activeDownloads[id]; updateDownloadBadge(); if (activeTab === 'downloads') renderDownloads(); alert('Download error.'); };
-      xhr.send();
-    };
-
-    window.renderDownloads = () => {
-      const el = document.getElementById('downloadsList'), sub = document.getElementById('dlSubtitle');
-      if (!currentUser) {
-        sub.textContent = "Sign in to download films and track progress.";
-        el.innerHTML = `<div class="empty-state"><h3>Profile Required</h3><button class="btn-red" onclick="openProfileModal()">Sign In / Create Profile</button></div>`;
-        return;
-      }
-      const act = Object.values(activeDownloads), sav = getSavedDownloads();
-      sub.textContent = `@${getProfileName(currentUser)} • ${sav.length} saved`;
-      if (!act.length && !sav.length) { el.innerHTML = `<div class="empty-state"><h3>No Downloads Yet</h3><p>Tap <b>⬇ Download</b> inside any film to save it.</p></div>`; return; }
-
-      el.innerHTML = act.map(i => `<div class="dl-card"><img class="dl-thumb" src="${esc(i.poster)}"><div class="dl-meta"><div class="dl-title">${esc(i.title)}</div><div class="dl-sub">Downloading... ${i.percent}%</div><div class="dl-bar-wrap"><div class="dl-bar-fill" style="width:${i.percent}%"></div></div></div></div>`).join('')
-        + sav.map(i => `<div class="dl-card"><img class="dl-thumb" src="${esc(i.poster)}"><div class="dl-meta"><div class="dl-title">${esc(i.title)}</div><div class="dl-sub">${esc(i.cat)} • ${i.sizeMB ? `${esc(i.sizeMB)} MB` : 'Saved'}</div></div><button class="btn-red" onclick="playSavedDownload('${esc(i.id)}')">▶ Play</button><button class="action-btn" onclick="removeSavedDownload('${esc(i.id)}')">✕</button></div>`).join('');
-    };
-
-    window.playSavedDownload = async id => {
-      const sav = getSavedDownloads().find(x => x.id === id); if (!sav) return;
-      const blob = await getVideoBlob(`${currentUser.uid}_${id}`).catch(() => null);
-      const src = blob ? URL.createObjectURL(blob) : safeVideoUrl(sav.videoUrl);
-      activeWatchId = id;
-      document.getElementById('watchContent').innerHTML = `<button class="modal-close" onclick="closeWatch()">✕</button><video class="watch-video" controls autoplay playsinline src="${esc(src)}"></video><div class="watch-body"><h2 class="watch-title">${esc(sav.title)}</h2><div class="watch-meta">Downloaded Copy</div></div>`;
-      document.getElementById('watchModal').classList.add('open');
-    };
-
-    window.removeSavedDownload = async id => {
-      if (!confirm("Remove download?")) return;
-      setSavedDownloads(getSavedDownloads().filter(x => x.id !== id));
-      await deleteVideoBlob(`${currentUser.uid}_${id}`).catch(() => {});
-      renderDownloads();
-    };
-
-    window.openWatch = id => { activeWatchId = id; renderWatchModal(id, true); document.getElementById('watchModal').classList.add('open'); };
-    window.closeWatch = () => { activeWatchId = null; document.querySelector('#watchContent video')?.pause(); document.getElementById('watchModal').classList.remove('open'); };
-
-    function renderWatchModal(id, reset) {
-      const f = allFilms.find(x => x.id === id); if (!f) return;
-      const box = document.getElementById('watchContent');
-      if (!reset && box.querySelector('video') && document.getElementById('watchMetaArea')) {
-        document.getElementById('watchMetaArea').innerHTML = watchBodyHTML(f); return;
-      }
-      box.innerHTML = `<button class="modal-close" onclick="closeWatch()">✕</button><video class="watch-video" controls autoplay playsinline src="${esc(safeVideoUrl(f.videoUrl))}"></video><div class="watch-body" id="watchMetaArea">${watchBodyHTML(f)}</div>`;
-    }
-
-    function watchBodyHTML(f) {
-      const isL = !!likedFilms[f.id], act = activeDownloads[f.id], sav = currentUser && isFilmDownloaded(f.id);
-      const dlText = act ? `⏳ ${act.percent}%` : sav ? '✓ Downloaded' : '⬇ Download';
-      return `<div class="watch-header"><div><h2 class="watch-title">${esc(f.title || 'Untitled')}</h2><div class="watch-meta">${esc(f.cat || 'Other')} • by <b>${esc(f.uploader || 'Creator')}</b></div></div>
-        <div style="display:flex;gap:8px"><button class="action-btn ${isL ? 'liked' : ''}" onclick="likeFilm('${esc(f.id)}')">${isL ? '❤️ Liked' : '🤍 Like'} (${Number(f.likes) || 0})</button>
-        <button class="action-btn" onclick="downloadFilm('${esc(f.id)}')">${dlText}</button></div></div>
-        ${f.desc ? `<p class="watch-desc">${esc(f.desc)}</p>` : ''}
-        <div style="border-top:1px solid #2b2b2b;padding-top:12px"><b>Comments (${f.comments?.length || 0})</b>
-        <div class="comment-bar"><input id="c-${esc(f.id)}" maxlength="300" placeholder="${currentUser ? `Comment as @${esc(getProfileName(currentUser))}...` : 'Sign in to comment...'}"><button class="btn-red" onclick="addComment('${esc(f.id)}')">Post</button></div>
-        <div class="comments-wrap">${(f.comments || []).map((c, i) => `<div class="comment-item"><span><b>@${esc(c.name)}:</b> ${esc(c.text)}</span>${currentUser && c.uid === currentUser.uid ? `<span class="del" onclick="deleteComment('${esc(f.id)}',${i})">✕</span>` : ''}</div>`).join('')}</div></div>`;
-    }
-
-    window.likeFilm = async id => {
-      if (!requireProfile(() => likeFilm(id)) || likedFilms[id]) return;
-      likedFilms[id] = true; localStorage.setItem('mitro_likes', JSON.stringify(likedFilms));
-      render(); if (activeWatchId === id) renderWatchModal(id, false);
-      await updateDoc(doc(db, "films", id), { likes: increment(1) });
-    };
-    window.addComment = async id => {
-      if (!requireProfile(() => addComment(id))) return;
-      const inp = document.getElementById('c-' + id), text = inp?.value.trim().slice(0, 300); if (!text) return;
-      const f = allFilms.find(x => x.id === id);
-      await updateDoc(doc(db, "films", id), { comments: [...(f.comments || []), { name: getProfileName(currentUser), text, uid: currentUser.uid, at: Date.now() }] });
-      if (inp) inp.value = '';
-    };
-    window.deleteComment = async (id, idx) => {
-      if (!requireProfile(() => {}) || !confirm("Delete comment?")) return;
-      const f = allFilms.find(x => x.id === id);
-      if (!f || f.comments[idx]?.uid !== currentUser.uid) return alert("You can only delete your own comments.");
-      const nc = [...f.comments]; nc.splice(idx, 1);
-      await updateDoc(doc(db, "films", id), { comments: nc });
-    };
-  </script>
-</body>
-</html>
-
-  
-                                                                                                                                       
+window.openWatch=id=>{watchId=id;renderWatch(id,true);openM('watchM');};
+window.closeWatch=()=>{watchId=null;document.querySelector('#watchB video')?.pause();closeM('watchM');};
+function renderWatch(id,reset){
+  const f=films.find(x=>x.id===id);if(!f)return;
+  if(!reset&&watchB.querySelector('video')&&document.getElementById('wMeta')){wMeta.innerHTML=wBody(f);return;}
+  watchB.innerHTML=`<button class="x" onclick="closeWatch()">✕</button><video class="wv" controls autoplay playsinline src="${esc(safeUrl(f.videoUrl))}"></video><div class="wb" id="wMeta">${wBody(f)}</div>`;
+}
+function wBody(f){
+  const isL=!!liked[f.id],a=activeDl[f.id],s=user&&getSaved().some(k=>k.id===f.id);
+  return `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><h3 style="margin:0">${esc(f.title||'Untitled')}</h3><small style="color:#aaa">${esc(f.cat||'Other')} • by ${esc(f.uploader||'')}</small></div>
+    <div style="display:flex;gap:8px"><button class="btn-g" style="${isL?'background:#e50914':''}" onclick="likeF('${esc(f.id)}')">❤️ ${f.likes||0}</button>
+    <button class="btn-g" onclick="dlFilm('${esc(f.id)}')">${a?`⏳ ${a.percent}%`:s?'✓ Downloaded':'⬇ Download'}</button></div></div>
+    <p style="color:#ddd;font-size:14px">${esc(f.desc||'')}</p><b>Comments (${f.comments?.length||0})</b>
+    <div class="c-row"><input id="ci" maxlength="300" placeholder="${user?'Add a comment...':'Sign in to comment...'}"><button class="btn" onclick="addC('${esc(f.id)}')">Post</button></div>
+    ${(f.comments||[]).map((c,i)=>`<div class="c-item"><span><b>@${esc(c.name)}:</b> ${esc(c.text)}</span>${user&&c.uid===user.uid?`<span style="color:#f55;cursor:pointer" onclick="delC('${esc(f.id)}',${i})">✕</span>`:''}</div>`).join('')}`;
+}
+window.likeF=async id=>{
+  if(!needAuth(()=>likeF(id))||liked[id]) return;
+  liked[id]=true;
+  localStorage.setItem('m_likes', JSON.stringify(liked));
+  renderWatch(id,false);
+  await updateDoc(doc(db,"films",id),{likes: increment(1)});
+};
+window.addC=async id=>{
+  if(!needAuth(()=>addC(id))) return;
+  const inp=document.getElementById('ci');
+  const text=inp.value.trim().slice(0,300);
+  if(!text) return;
+  const f=films.find(x=>x.id===id);
+  await updateDoc(doc(db,"films",id),{
+    comments:[...(f.comments||[]),{name:pName(user),text,uid:user.uid,at:Date.now()}]
+  });
+  inp.value='';
+};
+window.delC=async (id,idx)=>{
+  if(!confirm("Delete this comment?")) return;
+  const f=films.find(x=>x.id===id);
+  const nc=[...f.comments]; nc.splice(idx,1);
+  await updateDoc(doc(db,"films",id),{comments:nc});
+};
+</script></body></html>
