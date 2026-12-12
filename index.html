@@ -2,284 +2,617 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Mitro Films - Watch Worldwide</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>MITRO FILMS — Watch Worldwide</title>
   <style>
     :root {
-      --bg: #0a0a0a;
-      --surface: #141414;
-      --surface-2: #1f1f1f;
-      --border: #2a2a2a;
-      --accent: #e50914;
-      --accent-hover: #f6121d;
+      --bg: #141414;
+      --surface: #181818;
+      --surface-2: #242424;
+      --border: #2f2f2f;
+      --red: #e50914;
+      --red-hover: #f6121d;
       --text: #ffffff;
-      --muted: #a3a3a3;
+      --muted: #b3b3b3;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding-bottom: 76px;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: "Helvetica Neue", Netflix Sans, system-ui, -apple-system, Arial, sans-serif;
+      overflow-x: hidden;
     }
+
+    /* Top Header */
     header {
-      position: sticky;
+      position: fixed;
       top: 0;
-      background: rgba(10, 10, 10, 0.92);
-      backdrop-filter: blur(12px);
-      padding: 14px 20px;
+      left: 0;
+      right: 0;
+      padding: 12px 4%;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
-      z-index: 20;
-      border-bottom: 1px solid var(--border);
+      z-index: 50;
+      background: linear-gradient(180deg, rgba(0,0,0,0.92) 15%, transparent);
+      transition: background 0.25s ease;
+    }
+    header.scrolled {
+      background: #0b0b0b;
+      border-bottom: 1px solid #222;
     }
     .logo {
-      font-size: 22px;
+      font-size: 23px;
       font-weight: 900;
-      letter-spacing: 0.5px;
-      color: var(--accent);
-      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--red);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
     }
-    .logo span { color: var(--text); }
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex: 1;
-      max-width: 640px;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-    }
-    button {
-      background: var(--accent);
-      color: var(--text);
-      border: 0;
-      padding: 10px 16px;
+    .logo span { color: #fff; font-weight: 800; }
+    #search {
+      width: 100%;
+      max-width: 260px;
+      padding: 8px 14px;
       border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    #search:focus { border-color: #fff; }
+
+    /* Bottom Navigation Bar (Home, Upload, Downloads, Profile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(64px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(11, 11, 11, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid #262626;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 60;
+    }
+    .nav-tab {
+      background: none;
+      border: 0;
+      color: #8c8c8c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      padding: 6px 4px;
+      transition: color 0.15s ease;
+    }
+    .nav-tab:hover { color: #e5e5e5; }
+    .nav-tab.active { color: #ffffff; }
+    .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 20px);
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-badge.show { display: flex; }
+
+    /* Buttons */
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      border: 0;
+      padding: 9px 16px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .btn-red:hover:not(:disabled) { background: var(--red-hover); }
+    .btn-red:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-white {
+      background: #fff;
+      color: #000;
+      border: 0;
+      padding: 11px 24px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-white:hover { background: rgba(255,255,255,0.82); }
+
+    .btn-glass {
+      background: rgba(109, 109, 110, 0.72);
+      color: #fff;
+      border: 0;
+      padding: 11px 20px;
+      border-radius: 4px;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
-      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.secondary {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-    button.secondary:hover:not(:disabled) { background: #292929; }
+    .btn-glass:hover { background: rgba(109, 109, 110, 0.48); }
 
-    input, textarea, select {
-      width: 100%;
-      padding: 11px 14px;
-      margin: 6px 0;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
+    /* Hero Billboard */
+    .hero {
+      position: relative;
+      min-height: 68vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 100px 4% 56px;
+      background-size: cover;
+      background-position: center;
+      background-color: #0b0b0b;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    #search {
-      margin: 0;
-      flex: 1;
-      min-width: 150px;
-      border-radius: 999px;
-      padding: 9px 16px;
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(20,20,20,0.95) 0%, rgba(20,20,20,0.55) 55%, rgba(20,20,20,0.2) 100%),
+        linear-gradient(0deg, #141414 4%, transparent 45%);
     }
-
-    /* Netflix-style Lock Gate */
-    #authGate {
-      min-height: calc(100vh - 70px);
+    .hero-content { position: relative; z-index: 2; max-width: 580px; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #e5e5e5;
+      margin-bottom: 10px;
+    }
+    .n-badge {
+      background: var(--red);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-weight: 900;
+    }
+    .hero-title {
+      font-size: clamp(28px, 5vw, 50px);
+      font-weight: 900;
+      line-height: 1.08;
+      margin: 0 0 12px;
+    }
+    .hero-meta {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      background: radial-gradient(circle at top, rgba(229, 9, 20, 0.18), transparent 55%), var(--bg);
+      gap: 10px;
+      font-size: 14px;
+      color: #46d369;
+      font-weight: 700;
+      margin-bottom: 12px;
     }
-    .auth-card {
-      width: 100%;
-      max-width: 400px;
-      background: rgba(20, 20, 20, 0.96);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    .hero-meta span { color: var(--muted); font-weight: 500; }
+    .hero-desc {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #e5e5e5;
+      margin: 0 0 22px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .auth-card h2 { margin: 0 0 6px; font-size: 24px; }
-    .auth-sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
-    .auth-err { color: #ff6b72; font-size: 13px; min-height: 18px; margin: 6px 0; }
-    .auth-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
 
-    #appContent { display: none; }
-
-    .filters {
+    /* Category Filter Pills */
+    .filter-bar {
       display: flex;
       gap: 8px;
-      padding: 14px 20px 4px;
+      padding: 6px 4% 14px;
       overflow-x: auto;
+      scrollbar-width: none;
     }
-    .chip {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 7px 14px;
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .pill {
+      background: rgba(255,255,255,0.08);
+      color: #ddd;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-    }
-    .chip.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    #uploadBox {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      max-width: 640px;
-      margin: 18px auto;
-      padding: 20px;
-      border-radius: 16px;
-    }
-    #progress {
-      height: 8px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-      display: none;
-      margin-top: 8px;
-    }
-    #bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s ease; }
-
-    #films {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 20px;
-      padding: 18px 20px 40px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .card video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      background: #000;
-      display: block;
-    }
-    .pad {
-      padding: 14px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-    .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .film-title { font-size: 16px; font-weight: 700; }
-    .badge {
-      background: rgba(229, 9, 20, 0.16);
-      color: #ff6b72;
-      border: 1px solid rgba(229, 9, 20, 0.35);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
+      cursor: pointer;
       white-space: nowrap;
     }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .small { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0; }
-    .like { background: var(--surface-2); border: 1px solid var(--border); padding: 7px 13px; font-size: 13px; }
-    .like.liked { background: var(--accent); border-color: var(--accent); }
-    .comment-form input { margin: 0; padding: 8px 12px; font-size: 13px; }
-    .comment-form button { padding: 8px 13px; font-size: 13px; }
-    .comments-list { max-height: 140px; overflow-y: auto; margin-top: 4px; }
-    .comment {
-      background: var(--surface-2);
-      padding: 7px 10px;
-      border-radius: 8px;
-      margin-top: 6px;
+    .pill.active { background: #fff; color: #000; border-color: #fff; }
+
+    /* Netflix Rows */
+    .rows-container { padding-bottom: 30px; }
+    .row-section { margin-bottom: 26px; }
+    .row-heading {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      padding: 0 4%;
+      color: #e5e5e5;
+    }
+    .row-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 6px 4% 14px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #333 transparent;
+    }
+    .poster-card {
+      flex: 0 0 240px;
+      background: var(--surface);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+    }
+    @media (max-width: 600px) { .poster-card { flex: 0 0 185px; } }
+    .poster-card:hover {
+      transform: scale(1.06);
+      z-index: 5;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.85);
+    }
+    .poster-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+    }
+    .poster-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .poster-card:hover .play-overlay { opacity: 1; }
+    .play-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(20,20,20,0.85);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      padding-left: 3px;
+    }
+    .poster-info { padding: 10px 12px; }
+    .poster-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .poster-sub {
+      font-size: 12px;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
     }
-    .del { color: #ff5c5c; cursor: pointer; font-weight: 700; font-size: 12px; }
-    .empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--muted); }
+
+    /* Downloads Screen */
+    #downloadsView {
+      display: none;
+      padding: 84px 4% 30px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .dl-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .dl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .dl-thumb {
+      width: 128px;
+      aspect-ratio: 16 / 9;
+      border-radius: 4px;
+      object-fit: cover;
+      background: #000;
+      flex-shrink: 0;
+    }
+    .dl-meta { flex: 1; min-width: 0; }
+    .dl-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .dl-sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .dl-bar-wrap {
+      height: 6px;
+      background: #333;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .dl-bar-fill {
+      height: 100%;
+      background: #46d369;
+      width: 0%;
+      transition: width 0.15s ease;
+    }
+    .dl-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 780px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.9);
+      position: relative;
+      margin: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10;
+    }
+    .watch-video { width: 100%; max-height: 58vh; background: #000; display: block; }
+    .watch-body { padding: 20px 24px 26px; }
+    .watch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .watch-title { font-size: 24px; font-weight: 800; margin: 0; }
+    .watch-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .watch-desc { color: #ddd; font-size: 14px; line-height: 1.5; margin: 12px 0 18px; }
+    .action-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .action-btn {
+      background: var(--surface-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .action-btn:hover { background: #2f2f2f; }
+    .action-btn.liked { background: var(--red); border-color: var(--red); }
+    .action-btn.downloaded { border-color: #46d369; color: #46d369; }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 13px;
+      margin: 6px 0;
+      border-radius: 4px;
+      border: 1px solid #3a3a3a;
+      background: #222;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: #fff; }
+
+    .comment-bar { display: flex; gap: 8px; margin-top: 10px; }
+    .comment-bar input { margin: 0; }
+    .comments-wrap {
+      margin-top: 14px;
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .comment-item {
+      background: var(--surface-2);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .del { color: #ff5c5c; cursor: pointer; font-weight: 700; }
+
+    .profile-avatar-lg {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .auth-err { color: #ff6b72; font-size: 13px; min-height: 18px; margin: 6px 0; }
+
+    #progress {
+      height: 6px;
+      background: #333;
+      border-radius: 4px;
+      overflow: hidden;
+      display: none;
+      margin: 10px 0 6px;
+    }
+    #bar { height: 100%; width: 0%; background: var(--red); transition: width 0.2s ease; }
+    .empty-state { text-align: center; padding: 100px 20px 60px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <header>
-    <div class="logo">MITRO <span>FILMS</span></div>
-    <div class="header-actions" id="signedInBar" style="display:none">
-      <input id="search" placeholder="🔍 Search films..." oninput="render()">
-      <button onclick="toggleUpload()">+ Upload</button>
-      <button class="secondary" onclick="logout()">Sign Out</button>
-    </div>
+
+  <header id="navbar">
+    <div class="logo" onclick="switchTab('home')">MITRO <span>FILMS</span></div>
+    <input id="search" placeholder="Search films..." oninput="if(activeTab!=='home') switchTab('home'); render();">
   </header>
 
-  <section id="authGate">
-    <div class="auth-card">
-      <h2>Sign In to Watch</h2>
-      <p class="auth-sub">Mitro Films is locked to signed-in members.</p>
-      <input id="authEmail" type="email" autocomplete="email" placeholder="Email address">
-      <input id="authPass" type="password" autocomplete="current-password" placeholder="Password (6+ chars)">
-      <div class="auth-err" id="authError"></div>
-      <div class="auth-actions">
-        <button id="loginBtn" onclick="loginEmail()">Sign In</button>
-        <button class="secondary" id="signupBtn" onclick="signupEmail()">Create Account</button>
+  <!-- HOME VIEW -->
+  <div id="homeView">
+    <div id="heroArea"></div>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="pill active" data-cat="All" onclick="setCategory('All')">All</button>
+      <button class="pill" data-cat="Action" onclick="setCategory('Action')">Action</button>
+      <button class="pill" data-cat="Drama" onclick="setCategory('Drama')">Drama</button>
+      <button class="pill" data-cat="Comedy" onclick="setCategory('Comedy')">Comedy</button>
+      <button class="pill" data-cat="Horror" onclick="setCategory('Horror')">Horror</button>
+      <button class="pill" data-cat="Documentary" onclick="setCategory('Documentary')">Documentary</button>
+      <button class="pill" data-cat="Music" onclick="setCategory('Music')">Music</button>
+      <button class="pill" data-cat="Other" onclick="setCategory('Other')">Other</button>
+    </div>
+
+    <div class="rows-container" id="rowsContainer"></div>
+  </div>
+
+  <!-- DOWNLOADS VIEW -->
+  <div id="downloadsView">
+    <div class="dl-header">
+      <div>
+        <h2 style="margin:0 0 4px">My Downloads</h2>
+        <p id="dlSubtitle" style="margin:0;color:var(--muted);font-size:13px">Track active downloads and watch your saved films.</p>
       </div>
     </div>
-  </section>
+    <div id="downloadsList"></div>
+  </div>
 
-  <main id="appContent">
-    <div class="filters" id="categoryBar">
-      <button class="chip active" data-cat="All" onclick="setCategory('All')">All</button>
-      <button class="chip" data-cat="Action" onclick="setCategory('Action')">Action</button>
-      <button class="chip" data-cat="Drama" onclick="setCategory('Drama')">Drama</button>
-      <button class="chip" data-cat="Comedy" onclick="setCategory('Comedy')">Comedy</button>
-      <button class="chip" data-cat="Horror" onclick="setCategory('Horror')">Horror</button>
-      <button class="chip" data-cat="Documentary" onclick="setCategory('Documentary')">Documentary</button>
-      <button class="chip" data-cat="Music" onclick="setCategory('Music')">Music</button>
-      <button class="chip" data-cat="Other" onclick="setCategory('Other')">Other</button>
-    </div>
+  <!-- BOTTOM NAVIGATION BAR (Home -> Upload -> Downloads -> Profile) -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" id="tab-home" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-tab" id="tab-upload" onclick="handleUploadClick()">
+      <span class="nav-icon">➕</span>
+      <span>Upload</span>
+    </button>
+    <button class="nav-tab" id="tab-downloads" onclick="switchTab('downloads')">
+      <span class="nav-icon">⬇️</span>
+      <span>Downloads</span>
+      <span class="nav-badge" id="dlBadge"></span>
+    </button>
+    <button class="nav-tab" id="tab-profile" onclick="openProfileModal()">
+      <span class="nav-icon">👤</span>
+      <span id="profileTabLabel">Profile</span>
+    </button>
+  </nav>
 
-    <div id="uploadBox">
-      <h3>Upload New Film 🎬</h3>
-      <input id="title" maxlength="100" placeholder="Film Title * (max 100 chars)">
-      <textarea id="desc" rows="3" maxlength="500" placeholder="Description (max 500 chars)"></textarea>
-      <input id="uploader" maxlength="50" placeholder="Your Name *">
+  <!-- Profile / Sign-In Modal -->
+  <div class="modal-backdrop" id="profileModal" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-box" style="max-width:430px;padding:26px" id="profileModalContent"></div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal" onclick="if(event.target===this) closeUpload()">
+    <div class="modal-box" style="max-width:500px;padding:26px">
+      <button class="modal-close" onclick="closeUpload()">✕</button>
+      <h2 style="margin:0 0 12px">Upload Film Worldwide 🎬</h2>
+      <input id="title" maxlength="100" placeholder="Film Title *">
+      <textarea id="desc" rows="3" maxlength="500" placeholder="Synopsis / Description"></textarea>
+      <input id="uploader" maxlength="50" placeholder="Creator / Your Name *">
       <select id="cat">
         <option>Action</option><option>Drama</option><option>Comedy</option>
         <option>Horror</option><option>Documentary</option><option>Music</option><option>Other</option>
       </select>
       <input type="file" id="file" accept="video/mp4,video/webm,video/quicktime">
       <div id="progress"><div id="bar"></div></div>
-      <p id="status" class="small"></p>
-      <button id="upBtn" onclick="uploadFilm()">Upload Worldwide 🌍</button>
+      <p id="status" style="color:#b3b3b3;font-size:13px;margin:4px 0 12px"></p>
+      <button class="btn-red" style="width:100%;padding:12px" id="upBtn" onclick="uploadFilm()">Publish Film</button>
     </div>
+  </div>
 
-    <div id="films"></div>
-  </main>
+  <!-- Theater Watch Modal -->
+  <div class="modal-backdrop" id="watchModal" onclick="if(event.target===this) closeWatch()">
+    <div class="modal-box" id="watchContent"></div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, onSnapshot, updateDoc, doc, increment, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -300,11 +633,20 @@
     const MAX_MB = 100;
 
     let currentUser = null;
-    let unsubscribeFilms = null;
+    let pendingAction = null;
     let allFilms = [];
     let selectedCategory = "All";
+    let activeWatchId = null;
+    let activeTab = "home";
+
+    // Active downloads map: { [filmId]: { title, cat, uploader, poster, percent, status } }
+    const activeDownloads = {};
 
     const likedFilms = JSON.parse(localStorage.getItem('mitro_likes') || '{}');
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 30);
+    });
 
     function esc(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
@@ -313,228 +655,23 @@
     }
 
     function safeVideoUrl(url) {
-      return typeof url === 'string' && url.startsWith(`https://res.cloudinary.com/${CLOUD}/`) ? esc(url) : '';
+      return typeof url === 'string' && url.startsWith(`https://res.cloudinary.com/${CLOUD}/`) ? url : '';
     }
 
-    window.loginEmail = async () => {
-      document.getElementById('authError').textContent = '';
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPass').value;
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) {
-        document.getElementById('authError').textContent = e.message;
-      }
-    };
+    function getPosterUrl(videoUrl) {
+      const clean = safeVideoUrl(videoUrl);
+      if (!clean) return '';
+      return clean.replace('/video/upload/', '/video/upload/so_1,w_720,c_fill,q_auto,f_jpg/')
+                  .replace(/\.(mp4|webm|mov|mkv)$/i, '.jpg');
+    }
 
-    window.signupEmail = async () => {
-      document.getElementById('authError').textContent = '';
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPass').value;
-      try {
-        await createUserWithEmailAndPassword(auth, email, pass);
-      } catch (e) {
-        document.getElementById('authError').textContent = e.message;
-      }
-    };
+    function getProfileName(user) {
+      if (!user) return '';
+      return (user.displayName || user.email?.split('@')[0] || 'Member').trim().slice(0, 40);
+    }
 
-    window.logout = async () => {
-      await signOut(auth);
-    };
-
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      if (unsubscribeFilms) {
-        unsubscribeFilms();
-        unsubscribeFilms = null;
-      }
-      allFilms = [];
-
-      if (user) {
-        document.getElementById('authGate').style.display = 'none';
-        document.getElementById('appContent').style.display = 'block';
-        document.getElementById('signedInBar').style.display = 'flex';
-        const q = query(collection(db, "films"), orderBy("createdAt", "desc"));
-        unsubscribeFilms = onSnapshot(q, snap => {
-          allFilms = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          render();
-        });
-      } else {
-        document.getElementById('authGate').style.display = 'flex';
-        document.getElementById('appContent').style.display = 'none';
-        document.getElementById('signedInBar').style.display = 'none';
-        document.getElementById('uploadBox').style.display = 'none';
-        document.getElementById('films').innerHTML = '';
-      }
-    });
-
-    window.toggleUpload = () => {
-      if (!currentUser) return;
-      const b = document.getElementById('uploadBox');
-      b.style.display = b.style.display === 'block' ? 'none' : 'block';
-    };
-
-    window.setCategory = (cat) => {
-      selectedCategory = cat;
-      document.querySelectorAll('#categoryBar .chip').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === cat);
-      });
-      render();
-    };
-
-    window.uploadFilm = async () => {
-      if (!currentUser) return alert("Please sign in first.");
-      const title = document.getElementById('title').value.trim().slice(0, 100);
-      const desc = document.getElementById('desc').value.trim().slice(0, 500);
-      const uploader = document.getElementById('uploader').value.trim().slice(0, 50);
-      const cat = document.getElementById('cat').value;
-      const file = document.getElementById('file').files[0];
-
-      if (!title || !uploader || !file) return alert("Please add Title, Your Name and Video!");
-      if (!file.type.startsWith('video/')) return alert("Only video files are allowed!");
-      if (file.size > MAX_MB * 1024 * 1024) return alert(`Video must be under ${MAX_MB}MB!`);
-
-      const btn = document.getElementById('upBtn');
-      const statusEl = document.getElementById('status');
-      btn.disabled = true;
-      btn.textContent = "Uploading... Please wait";
-      document.getElementById('progress').style.display = 'block';
-      statusEl.textContent = "Uploading to Cloudinary... 0%";
-
-      let videoUrl = "";
-      try {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('upload_preset', PRESET);
-
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);
-        xhr.upload.onprogress = e => {
-          if (e.lengthComputable) {
-            const p = Math.round(e.loaded / e.total * 100);
-            document.getElementById('bar').style.width = p + '%';
-            statusEl.textContent = `Uploading video... ${p}%`;
-          }
-        };
-
-        videoUrl = await new Promise((res, rej) => {
-          xhr.onload = () => {
-            try {
-              const j = JSON.parse(xhr.responseText);
-              j.secure_url ? res(j.secure_url) : rej(new Error(j.error?.message || "Cloudinary rejected upload"));
-            } catch {
-              rej(new Error(`Cloudinary HTTP ${xhr.status}`));
-            }
-          };
-          xhr.onerror = () => rej(new Error("Network error during Cloudinary upload"));
-          xhr.send(fd);
-        });
-      } catch (e) {
-        alert("Cloudinary upload failed: " + e.message);
-        btn.disabled = false;
-        btn.textContent = "Upload Worldwide 🌍";
-        return;
-      }
-
-      try {
-        statusEl.textContent = "Saving film details...";
-        await addDoc(collection(db, "films"), {
-          title,
-          desc,
-          uploader,
-          cat,
-          videoUrl,
-          ownerUid: currentUser.uid,
-          likes: 0,
-          comments: [],
-          createdAt: serverTimestamp()
-        });
-        alert("🎉 Film is LIVE worldwide!");
-        location.reload();
-      } catch (e) {
-        alert("Saving to Firestore failed: " + e.message);
-        btn.disabled = false;
-        btn.textContent = "Upload Worldwide 🌍";
-      }
-    };
-
-    window.render = () => {
-      if (!currentUser) return;
-      const term = document.getElementById('search').value.toLowerCase();
-      const list = allFilms.filter(f => {
-        const matchesCat = selectedCategory === "All" || (f.cat || "Other") === selectedCategory;
-        const hay = `${f.title || ''} ${f.uploader || ''} ${f.desc || ''}`.toLowerCase();
-        return matchesCat && hay.includes(term);
-      });
-
-      document.getElementById('films').innerHTML = list.length ? list.map(f => {
-        const isLiked = !!likedFilms[f.id];
-        const vUrl = safeVideoUrl(f.videoUrl);
-        if (!vUrl) return '';
-
-        return `
-        <div class="card">
-          <video controls preload="metadata" src="${vUrl}"></video>
-          <div class="pad">
-            <div class="title-row">
-              <div class="film-title">${esc(f.title || 'Untitled')}</div>
-              <span class="badge">${esc(f.cat || 'Other')}</span>
-            </div>
-            <div class="small">by <b>${esc(f.uploader || 'Unknown')}</b></div>
-            ${f.desc ? `<p class="small">${esc(f.desc)}</p>` : ''}
-            <div class="row" style="justify-content:space-between;margin-top:4px">
-              <button class="like ${isLiked ? 'liked' : ''}" ${isLiked ? 'disabled' : ''} onclick="likeFilm('${esc(f.id)}')">
-                ❤️ ${Number(f.likes) || 0} ${isLiked ? 'Liked' : 'Likes'}
-              </button>
-              <span class="small">${f.comments?.length || 0} comments</span>
-            </div>
-            <div class="row comment-form">
-              <input id="c-${esc(f.id)}" maxlength="300" placeholder="Add a comment...">
-              <button onclick="addComment('${esc(f.id)}')">Post</button>
-            </div>
-            <div class="comments-list">
-              ${(f.comments || []).map((c, i) => `
-                <div class="comment">
-                  <span><b>${esc(c.name)}:</b> ${esc(c.text)}</span>
-                  ${c.uid === currentUser.uid ? `<span class="del" onclick="deleteComment('${esc(f.id)}',${i})">✕</span>` : ''}
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>`;
-      }).join('') : `<div class="empty">No matching films found. Try another filter or upload a film! 🎬</div>`;
-    };
-
-    window.likeFilm = async (id) => {
-      if (!currentUser || likedFilms[id]) return;
-      likedFilms[id] = true;
-      localStorage.setItem('mitro_likes', JSON.stringify(likedFilms));
-      render();
-      await updateDoc(doc(db, "films", id), { likes: increment(1) });
-    };
-
-    window.addComment = async (id) => {
-      if (!currentUser) return;
-      const inp = document.getElementById('c-' + id);
-      const text = inp.value.trim().slice(0, 300);
-      if (!text) return;
-      const f = allFilms.find(x => x.id === id);
-      const displayName = (currentUser.email || 'Member').split('@')[0].slice(0, 40);
-      await updateDoc(doc(db, "films", id), {
-        comments: [...(f.comments || []), { name: displayName, text, uid: currentUser.uid, at: Date.now() }]
-      });
-      inp.value = '';
-    };
-
-    window.deleteComment = async (id, idx) => {
-      if (!currentUser || !confirm("Delete this comment?")) return;
-      const f = allFilms.find(x => x.id === id);
-      if (!f || f.comments[idx]?.uid !== currentUser.uid) return alert("You can only delete your own comments.");
-      const nc = [...f.comments];
-      nc.splice(idx, 1);
-      await updateDoc(doc(db, "films", id), { comments: nc });
-    };
-  </script>
-</body>
-        </html>
-  
+    /* ---------------- IndexedDB Video Blob Cache ---------------- */
+    function openVideoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open('MitroDownloadsDB', 1);
+        
