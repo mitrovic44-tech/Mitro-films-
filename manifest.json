@@ -1,0 +1,21 @@
+{
+  "name": "MITRO FILMS",
+  "short_name": "Mitro Films",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141414",
+  "theme_color": "#e50914",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/e50914/ffffff.png?text=M",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/e50914/ffffff.png?text=M",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
