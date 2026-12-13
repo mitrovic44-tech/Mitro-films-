@@ -127,10 +127,9 @@ onAuthStateChanged(auth,u=>{
 });
 
 window.uploadFilm=async()=>{
-  if(!needAuth(()=>uploadFilm()))return;
+  if(!user){pending=()=>uploadFilm();openProf("Sign in or create a profile to upload films.");return;}
   const title=fTitle.value.trim(),up=fUp.value.trim(),file=fFile.files[0];
   if(!title||!up||!file)return alert("Fill Title, Name, and Video!");
-  if(file.size>100*1024*1024)return alert("Max 100MB!");
   uBtn.disabled=true;uBtn.textContent="Uploading...";uProg.style.display='block';
   try{
     const fd=new FormData();fd.append('file',file);fd.append('upload_preset',PRESET);
@@ -198,28 +197,9 @@ function wBody(f){
     <div class="c-row"><input id="ci" maxlength="300" placeholder="${user?'Add a comment...':'Sign in to comment...'}"><button class="btn" onclick="addC('${esc(f.id)}')">Post</button></div>
     ${(f.comments||[]).map((c,i)=>`<div class="c-item"><span><b>@${esc(c.name)}:</b> ${esc(c.text)}</span>${user&&c.uid===user.uid?`<span style="color:#f55;cursor:pointer" onclick="delC('${esc(f.id)}',${i})">✕</span>`:''}</div>`).join('')}`;
 }
-window.likeF=async id=>{
-  if(!needAuth(()=>likeF(id))||liked[id]) return;
-  liked[id]=true;
-  localStorage.setItem('m_likes', JSON.stringify(liked));
-  renderWatch(id,false);
-  await updateDoc(doc(db,"films",id),{likes: increment(1)});
-};
-window.addC=async id=>{
-  if(!needAuth(()=>addC(id))) return;
-  const inp=document.getElementById('ci');
-  const text=inp.value.trim().slice(0,300);
-  if(!text) return;
-  const f=films.find(x=>x.id===id);
-  await updateDoc(doc(db,"films",id),{
-    comments:[...(f.comments||[]),{name:pName(user),text,uid:user.uid,at:Date.now()}]
-  });
-  inp.value='';
-};
-window.delC=async (id,idx)=>{
-  if(!confirm("Delete this comment?")) return;
-  const f=films.find(x=>x.id===id);
-  const nc=[...f.comments]; nc.splice(idx,1);
-  await updateDoc(doc(db,"films",id),{comments:nc});
-};
-</script></body></html>
+window.likeF=async id=>{if(!needAuth(()=>likeF(id))||liked[id])return;liked[id]=true;localStorage.setItem('m_likes',JSON.stringify(liked));render();if(watchId===id)renderWatch(id,false);await updateDoc(doc(db,"films",id),{likes:increment(1)});};
+window.addC=async id=>{if(!needAuth(()=>addC(id)))return;const t=ci.value.trim().slice(0,300);if(!t)return;const f=films.find(x=>x.id===id);await updateDoc(doc(db,"films",id),{comments:[...(f.comments||[]),{name:pName(user),text:t,uid:user.uid}]});ci.value='';};
+window.delC=async(id,i)=>{if(!needAuth(()=>{})||!confirm('Delete?'))return;const f=films.find(x=>x.id===id);if(f?.comments[i]?.uid!==user.uid)return;const nc=[...f.comments];nc.splice(i,1);await updateDoc(doc(db,"films",id),{comments:nc});};
+</script>
+</body>
+</html>
