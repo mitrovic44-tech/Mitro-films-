@@ -203,11 +203,7 @@ function wBody(f){
 window.likeF=async id=>{if(!needAuth(()=>likeF(id))||liked[id])return;liked[id]=true;localStorage.setItem('m_likes',JSON.stringify(liked));render();if(watchId===id)renderWatch(id,false);await updateDoc(doc(db,"films",id),{likes:increment(1)});};
 window.addC=async id=>{if(!needAuth(()=>addC(id)))return;const t=ci.value.trim().slice(0,300);if(!t)return;const f=films.find(x=>x.id===id);await updateDoc(doc(db,"films",id),{comments:[...(f.comments||[]),{name:pName(user),text:t,uid:user.uid}]});ci.value='';};
 window.delC=async(id,i)=>{if(!needAuth(()=>{})||!confirm('Delete?'))return;const f=films.find(x=>x.id===id);if(f?.comments[i]?.uid!==user.uid)return;const nc=[...f.comments];nc.splice(i,1);await updateDoc(doc(db,"films",id),{comments:nc});};
-</script>window.delC=async(id,i)=>{if(!needAuth(()=>{})||!confirm('Delete?'))return;const f=films.find(x=>x.id===id);if(f?.comments[i]?.uid!==user.uid)return;const nc=[...f.comments];nc.splice(i,1);await updateDoc(doc(db,"films",id),{comments:nc});};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
-</body>
-</html>
-
 </body>
 </html>
